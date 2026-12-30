@@ -4,5 +4,5 @@
 // Example: "https://script.google.com/macros/s/AKfyc.../exec"
 // ============================================================
 var CONFIG = {
-  API_URL: "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE"
+  API_URL: "https://script.google.com/macros/s/AKfycbxTqHm2VzdMoqNwqV79yv85K2DdXpgXVP-iAaQ8Cbq8cmNxUEEPkJ4IaFvgTrzlkR0NqA/exec"
 };
