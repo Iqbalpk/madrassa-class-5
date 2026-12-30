@@ -96,9 +96,12 @@ function loadHome() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) {
       b.addEventListener("click", function () { show(b.getAttribute("data-go")); });
     });
-    $("notes").innerHTML = data.feedback.length
+    var voiceNotes = (data.voices || []).map(function (v) {
+      return "<p>🎙️ " + esc(v.date) + " · AI മാർക്ക്: <b>" + esc(v.mark) + " / 10</b><br>" + esc(v.feedback) + "</p>";
+    }).join("");
+    $("notes").innerHTML = voiceNotes + (data.feedback.length
       ? data.feedback.map(function (f) { return "<p>📝 " + esc(f.text) + ' <span class="small">(' + esc(f.date) + ")</span></p>"; }).join("")
-      : '<p class="small">ഇപ്പോൾ കുറിപ്പ് ഇല്ല.</p>';
+      : (voiceNotes ? "" : '<p class="small">ഇപ്പോൾ കുറിപ്പ് ഇല്ല.</p>'));
     renderQuiz(); renderYaseen(); renderHaddad(); renderMarks();
     $("quranPortion").textContent = data.quranPortion;
     show("todayView");
@@ -201,3 +204,47 @@ function renderMarks() {
 }
 
 if (session && session.id && session.token) loadHome();
+
+// ---------- Voice recording ----------
+["yaseen", "haddad", "quran"].forEach(function (type) {
+  var btn = $("recBtn-" + type), send = $("recSend-" + type), msg = $("recMsg-" + type), audioEl = $("recAudio-" + type);
+  var recorder = null, chunks = [], blob = null, recording = false;
+  btn.addEventListener("click", function () {
+    if (recording) { recorder.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { msg.textContent = "ഈ ഫോണിൽ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല."; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      chunks = []; blob = null;
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () {
+        recording = false; btn.textContent = "● വീണ്ടും റെക്കോർഡ് ചെയ്യൂ";
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
+        send.classList.remove("hide"); msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയക്കൂ.";
+      };
+      recorder.start(); recording = true;
+      btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തൊടൂ";
+      msg.textContent = "🔴 റെക്കോർഡ് ചെയ്യുന്നു... ഓതൂ.";
+    }).catch(function () { msg.textContent = "മൈക്ക് അനുവദിക്കൂ (Allow)."; });
+  });
+  send.addEventListener("click", function () {
+    if (!blob) return;
+    send.disabled = true; msg.textContent = "അയക്കുന്നു... AI കേൾക്കുന്നു... കുറച്ച് കാത്തിരിക്കൂ ⏳";
+    var reader = new FileReader();
+    reader.onload = function () {
+      var b64 = String(reader.result).split(",")[1];
+      fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "uploadVoice", id: session.id, token: session.token,
+          type: type, mime: blob.type, audio: b64 }) })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          send.disabled = false;
+          msg.innerHTML = data.ok ? "<b>" + esc(data.message) + "</b><br>" + esc(data.feedback || "")
+            : esc(data.error || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ.");
+          if (data.ok) loadHomeKeep(type + "View");
+        }).catch(function () { send.disabled = false; msg.textContent = "ഇന്റർനെറ്റ് കിട്ടിയില്ല. വീണ്ടും ശ്രമിക്കൂ."; });
+    };
+    reader.readAsDataURL(blob);
+  });
+});

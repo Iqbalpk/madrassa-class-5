@@ -50,6 +50,13 @@ function loadDash() {
             "</td><td>" + tick(s.today.quran) + "</td><td>" + esc(s.recentMarks) + "</td></tr>";
         }).join("") + "</table>"
       : '<p class="small">ഇപ്പോൾ കുട്ടികൾ ഇല്ല.</p>';
+    $("voiceList").innerHTML = (data.voices && data.voices.length)
+      ? data.voices.map(function (v) {
+          return "<p><b>" + esc(v.name) + "</b> · " + esc(v.date) + " · " + esc(v.portion) +
+            "<br>AI മാർക്ക്: <b>" + esc(v.mark) + " / 10</b> · " + esc(v.feedback) +
+            '<br><a href="' + esc(v.fileUrl) + '" target="_blank">▶ വോയ്സ് കേൾക്കൂ</a></p>';
+        }).join("")
+      : '<p class="small">ഇപ്പോൾ വോയ്സ് ഇല്ല.</p>';
     $("fbStudent").innerHTML = data.students.map(function (s) {
       return '<option value="' + esc(s.id) + '">' + esc(s.name) + " (റോൾ " + esc(s.roll) + ")</option>";
     }).join("");

@@ -53,3 +53,5 @@ input:focus,textarea:focus{outline:3px solid #ffd96e;border-color:#0b6b43}
 .hide{display:none}.small{font-size:14px;color:#3c5a4c}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e4efe8;vertical-align:top}
+
+.rec{background:#fff8e6;border:2px dashed #f3a93b;border-radius:20px;padding:16px;margin:16px 0}
