@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ഉസ്താദുമാരുടെ ലോഗിൻ · മദ്രസ അഞ്ചാം ക്ലാസ്</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">🌙 മദ്രസ · അഞ്ചാം ക്ലാസ്</div><div class="badge">ഉസ്താദുമാർ</div></div>
+  <h1>ഉസ്താദുമാരുടെ ലോഗിൻ</h1>
+  <p class="sub">എല്ലാ ഉസ്താദുമാർക്കും ഒരേ ലോഗിൻ</p>
+
+  <section id="loginView" class="card">
+    <form id="loginForm">
+      <label>യൂസർനെയിം</label>
+      <input id="username" value="MHM CLASS 5" autocomplete="username">
+      <label>പാസ്‌വേഡ്</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <button class="btn" type="submit">ലോഗിൻ ചെയ്യൂ →</button>
+    </form>
+    <p class="err" id="loginErr"></p>
+  </section>
+
+  <section id="dashView" class="hide">
+    <div class="card">
+      <b>കുട്ടികൾ — ഇന്ന്</b>
+      <p class="small" id="dashSub"></p>
+      <div id="studentList"></div>
+    </div>
+    <div class="card">
+      <b>കുട്ടിക്ക് കുറിപ്പ് അയക്കൂ</b>
+      <label>കുട്ടി</label>
+      <select id="fbStudent"></select>
+      <label>കുറിപ്പ്</label>
+      <textarea id="fbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതൂ."></textarea>
+      <button class="btn" id="fbSend" type="button">അയക്കൂ</button>
+      <p id="fbMsg"></p>
+    </div>
+    <button class="btn btn2" id="refreshBtn" type="button">വീണ്ടും നോക്കൂ</button>
+    <button class="btn btn2" id="logoutBtn" type="button">ലോഗ് ഔട്ട്</button>
+  </section>
+</div>
+<script src="config.js"></script>
+<script src="teachers.js"></script>
+</body>
+</html>
