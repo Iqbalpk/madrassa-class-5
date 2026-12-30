@@ -9,8 +9,7 @@
 <body>
 <div class="wrap">
   <div class="top"><div class="brand">🌙 മദ്രസ · അഞ്ചാം ക്ലാസ്</div><div class="badge" id="qBadge">92 ചോദ്യങ്ങൾ</div></div>
-  <h1>ഇന്ന് പഠിക്കാം</h1>
-  <p class="sub" id="dateLine">അഞ്ചാം ക്ലാസ്</p>
+  <div class="hero"><h1>ഇന്ന് പഠിക്കാം ⭐</h1><p class="sub" id="dateLine">അഞ്ചാം ക്ലാസ്</p></div>
 
   <!-- ലോഗിൻ / രജിസ്റ്റർ -->
   <section id="authView" class="card">
@@ -43,7 +42,7 @@
   <section id="todayView" class="hide">
     <div class="card">
       <p><b id="hello"></b></p>
-      <p id="dayLine"></p>
+      <p id="dayLine"></p><div class="stars" id="stars"></div><div class="progress"><i id="progressBar"></i></div><p class="small" id="progressText"></p>
       <div id="taskList"></div>
     </div>
     <div class="card" id="noteCard">
@@ -113,12 +112,12 @@
 </div>
 
 <nav class="nav hide" id="mainNav">
-  <button data-view="todayView" class="on" type="button">ഇന്ന്</button>
-  <button data-view="quizView" type="button">ചോദ്യങ്ങൾ</button>
-  <button data-view="yaseenView" type="button">യാസീൻ</button>
-  <button data-view="haddadView" type="button">ഹദ്ദാദ്</button>
-  <button data-view="quranView" type="button">ഖുർആൻ</button>
-  <button data-view="marksView" type="button">മാർക്ക്</button>
+  <button data-view="todayView" class="on" type="button">🏠<br>ഇന്ന്</button>
+  <button data-view="quizView" type="button">❓<br>ചോദ്യങ്ങൾ</button>
+  <button data-view="yaseenView" type="button">🌙<br>യാസീൻ</button>
+  <button data-view="haddadView" type="button">📿<br>ഹദ്ദാദ്</button>
+  <button data-view="quranView" type="button">📖<br>ഖുർആൻ</button>
+  <button data-view="marksView" type="button">⭐<br>മാർക്ക്</button>
 </nav>
 
 <script src="config.js"></script>

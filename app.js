@@ -69,9 +69,9 @@ $("logoutBtn").addEventListener("click", function () {
   $("todayView").classList.add("hide");
 });
 
-function taskRow(title, desc, done, view) {
-  return '<div class="task"><div><b>' + esc(title) + '</b><p>' + esc(desc) + '</p></div>' +
-    '<button type="button" class="btn2" style="border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer" data-go="' + view + '">' +
+function taskRow(icon, title, desc, done, view) {
+  return '<div class="task' + (done ? " doneTask" : "") + '"><div class="icon">' + icon + '</div><div class="grow"><b>' + esc(title) + '</b><p>' + esc(desc) + '</p></div>' +
+    '<button type="button" data-go="' + view + '">' +
     (done ? '<span class="done">കഴിഞ്ഞു ✓</span>' : '<span class="todo">ചെയ്യൂ →</span>') + "</button></div>";
 }
 function loadHome() {
@@ -84,11 +84,15 @@ function loadHome() {
     $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + data.student.name + " 👋";
     $("dayLine").textContent = "ദിവസം " + data.day + " / 10 · ഇന്ന് 4 കാര്യങ്ങൾ ചെയ്യണം";
     var t = data.today;
+    var doneCount = [t.quiz, t.yaseen, t.haddad, t.quran].filter(Boolean).length;
+    $("stars").textContent = "⭐".repeat(doneCount) + "☆".repeat(4 - doneCount);
+    $("progressBar").style.width = (doneCount * 25) + "%";
+    $("progressText").textContent = doneCount === 4 ? "🎉 എല്ലാം കഴിഞ്ഞു! മാഷാ അല്ലാഹ്!" : doneCount + " / 4 കഴിഞ്ഞു. ബാക്കിയും ചെയ്യൂ, നിനക്ക് കഴിയും! 💪";
     $("taskList").innerHTML =
-      taskRow("ഇന്നത്തെ ചോദ്യങ്ങൾ", data.quizTitle + " · " + data.questions.length + " ചോദ്യങ്ങൾ", t.quiz, "quizView") +
-      taskRow("യാസീൻ ഓതാം", data.yaseenText, t.yaseen, "yaseenView") +
-      taskRow("ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതൂ", t.haddad, "haddadView") +
-      taskRow("ഖുർആൻ ഓതാം", data.quranPortion, t.quran, "quranView");
+      taskRow("❓", "ഇന്നത്തെ ചോദ്യങ്ങൾ", data.quizTitle + " · " + data.questions.length + " ചോദ്യങ്ങൾ", t.quiz, "quizView") +
+      taskRow("🌙", "യാസീൻ ഓതാം", data.yaseenText, t.yaseen, "yaseenView") +
+      taskRow("📿", "ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതൂ", t.haddad, "haddadView") +
+      taskRow("📖", "ഖുർആൻ ഓതാം", data.quranPortion, t.quran, "quranView");
     Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) {
       b.addEventListener("click", function () { show(b.getAttribute("data-go")); });
     });
