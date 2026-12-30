@@ -55,3 +55,21 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e4efe8;vertical-align:top}
 
 .rec{background:#fff8e6;border:2px dashed #f3a93b;border-radius:20px;padding:16px;margin:16px 0}
+
+/* polish */
+html{scroll-behavior:smooth}
+body{-webkit-tap-highlight-color:transparent}
+.card>b:first-child,.card>p:first-child>b{font-size:21px;color:#075c38}
+#hello{font-size:22px;color:#075c38}
+#dayLine{font-weight:700;color:#3c5a4c}
+.task{transition:transform .15s,box-shadow .15s}
+.task:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,60,35,.12)}
+.opt{transition:all .15s}.opt:hover{border-color:#f3a93b}
+.btn{transition:transform .12s,box-shadow .12s}
+.btn:hover{box-shadow:0 12px 24px rgba(11,107,67,.4)}
+.nav button{transition:all .15s}
+.rec b{font-size:19px;color:#8a5a00}
+audio{border-radius:14px}
+.mark b{background:#fff3d6;padding:4px 12px;border-radius:999px;color:#8a5a00}
+.sched div{border:2px solid #e7f3ea}
+@media(max-width:420px){.hero h1{font-size:29px}.task{padding:13px;gap:10px}.task .icon{width:52px;height:52px;flex-basis:52px;font-size:28px}.task button{padding:11px 12px}.brand{font-size:15px}.badge{font-size:12px;padding:7px 10px}}
