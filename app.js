@@ -205,26 +205,49 @@ function renderMarks() {
 
 if (session && session.id && session.token) loadHome();
 
-// ---------- Voice recording ----------
+// ---------- Voice recording (WAV, AI-friendly) ----------
+function encodeWav(buffers, sampleRate) {
+  var length = buffers.reduce(function (s, b) { return s + b.length; }, 0);
+  var pcm = new Float32Array(length), offset = 0;
+  buffers.forEach(function (b) { pcm.set(b, offset); offset += b.length; });
+  var ratio = sampleRate / 16000, outLen = Math.floor(length / ratio);
+  var out = new Int16Array(outLen);
+  for (var i = 0; i < outLen; i++) {
+    var v = pcm[Math.floor(i * ratio)];
+    out[i] = Math.max(-1, Math.min(1, v)) * 32767;
+  }
+  var buffer = new ArrayBuffer(44 + out.length * 2), view = new DataView(buffer);
+  function str(o, s) { for (var j = 0; j < s.length; j++) view.setUint8(o + j, s.charCodeAt(j)); }
+  str(0, "RIFF"); view.setUint32(4, 36 + out.length * 2, true); str(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 16000, true); view.setUint32(28, 32000, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, "data");
+  view.setUint32(40, out.length * 2, true);
+  out.forEach(function (v, j) { view.setInt16(44 + j * 2, v, true); });
+  return new Blob([buffer], { type: "audio/wav" });
+}
 ["yaseen", "haddad", "quran"].forEach(function (type) {
   var btn = $("recBtn-" + type), send = $("recSend-" + type), msg = $("recMsg-" + type), audioEl = $("recAudio-" + type);
-  var recorder = null, chunks = [], blob = null, recording = false;
+  var ctx = null, stream = null, buffers = [], blob = null, recording = false, processor = null;
   btn.addEventListener("click", function () {
-    if (recording) { recorder.stop(); return; }
-    if (!navigator.mediaDevices || !window.MediaRecorder) { msg.textContent = "ഈ ഫോണിൽ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല."; return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      chunks = []; blob = null;
-      recorder = new MediaRecorder(stream);
-      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-      recorder.onstop = function () {
-        recording = false; btn.textContent = "● വീണ്ടും റെക്കോർഡ് ചെയ്യൂ";
-        stream.getTracks().forEach(function (t) { t.stop(); });
-        blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-        audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
-        send.classList.remove("hide"); msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയക്കൂ.";
-      };
-      recorder.start(); recording = true;
-      btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തൊടൂ";
+    if (recording) {
+      recording = false;
+      processor.disconnect(); stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close();
+      blob = encodeWav(buffers, ctx.sampleRate || 44100);
+      audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
+      send.classList.remove("hide"); btn.textContent = "● വീണ്ടും റെക്കോർഡ് ചെയ്യൂ";
+      msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയക്കൂ.";
+      return;
+    }
+    if (!navigator.mediaDevices) { msg.textContent = "ഈ ഫോണിൽ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല."; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      stream = s; buffers = []; blob = null;
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var source = ctx.createMediaStreamSource(stream);
+      processor = ctx.createScriptProcessor(4096, 1, 1);
+      processor.onaudioprocess = function (e) { buffers.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+      source.connect(processor); processor.connect(ctx.destination);
+      recording = true; btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തൊടൂ";
       msg.textContent = "🔴 റെക്കോർഡ് ചെയ്യുന്നു... ഓതൂ.";
     }).catch(function () { msg.textContent = "മൈക്ക് അനുവദിക്കൂ (Allow)."; });
   });
@@ -233,17 +256,28 @@ if (session && session.id && session.token) loadHome();
     send.disabled = true; msg.textContent = "അയക്കുന്നു... AI കേൾക്കുന്നു... കുറച്ച് കാത്തിരിക്കൂ ⏳";
     var reader = new FileReader();
     reader.onload = function () {
-      var b64 = String(reader.result).split(",")[1];
-      fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "uploadVoice", id: session.id, token: session.token,
-          type: type, mime: blob.type, audio: b64 }) })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          send.disabled = false;
-          msg.innerHTML = data.ok ? "<b>" + esc(data.message) + "</b><br>" + esc(data.feedback || "")
-            : esc(data.error || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ.");
-          if (data.ok) loadHomeKeep(type + "View");
-        }).catch(function () { send.disabled = false; msg.textContent = "ഇന്റർനെറ്റ് കിട്ടിയില്ല. വീണ്ടും ശ്രമിക്കൂ."; });
+      var before = home && home.voices ? home.voices.length : 0;
+      var form = document.createElement("form");
+      form.method = "POST"; form.action = CONFIG.API_URL; form.target = "voiceFrame"; form.style.display = "none";
+      var input = document.createElement("input"); input.name = "payload";
+      input.value = JSON.stringify({ action: "uploadVoice", id: session.id, token: session.token,
+        type: type, mime: "audio/wav", audio: String(reader.result).split(",")[1] });
+      form.appendChild(input); document.body.appendChild(form); form.submit(); form.remove();
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        api("home", { id: session.id, token: session.token }).then(function (data) {
+          if (data.ok && data.voices && data.voices.length > before) {
+            clearInterval(timer); send.disabled = false; home = data;
+            var v = data.voices[0];
+            msg.innerHTML = "<b>വോയ്സ് അയച്ചു ✓ AI മാർക്ക്: " + esc(v.mark) + " / 10</b><br>" + esc(v.feedback || "");
+            renderMarks();
+          } else if (tries > 24) {
+            clearInterval(timer); send.disabled = false;
+            msg.textContent = "വോയ്സ് അയച്ചു. മാർക്ക് കുറച്ച് കഴിഞ്ഞ് മാർക്ക് പേജിൽ നോക്കൂ.";
+          }
+        }).catch(function () {});
+      }, 5000);
     };
     reader.readAsDataURL(blob);
   });
