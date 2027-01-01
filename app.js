@@ -2,7 +2,16 @@
 var $ = function (id) { return document.getElementById(id); };
 var home = null;
 var session = null;
-try { session = JSON.parse(localStorage.getItem("madrassaStudent") || "null"); } catch (e) { session = null; }
+var savedStudent = null;
+try { savedStudent = JSON.parse(localStorage.getItem("madrassaSavedStudent") || "null"); } catch (e) { savedStudent = null; }
+if (!savedStudent) {
+  // Older version saved the full session; keep only id + name, PIN unlocks it.
+  try {
+    var oldSession = JSON.parse(localStorage.getItem("madrassaStudent") || "null");
+    if (oldSession && oldSession.id) savedStudent = { id: oldSession.id, name: oldSession.name || "" };
+  } catch (e) {}
+  localStorage.removeItem("madrassaStudent");
+}
 
 function api(action, params) {
   return new Promise(function (resolve, reject) {
@@ -38,35 +47,74 @@ function show(view) {
 Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
   b.addEventListener("click", function () { show(b.getAttribute("data-view")); });
 });
-$("tabReg").addEventListener("click", function () {
-  $("tabReg").classList.add("on"); $("tabLogin").classList.remove("on");
-  $("regForm").classList.remove("hide"); $("loginForm").classList.add("hide");
+function showAuthTab(login) {
+  $("tabLogin").classList.toggle("on", login); $("tabReg").classList.toggle("on", !login);
+  $("loginForm").classList.toggle("hide", !login); $("regForm").classList.toggle("hide", login);
+  $("setPinForm").classList.add("hide"); $("authErr").textContent = "";
+}
+$("tabReg").addEventListener("click", function () { showAuthTab(false); });
+$("tabLogin").addEventListener("click", function () { showAuthTab(true); });
+$("showSetPin").addEventListener("click", function () {
+  $("loginForm").classList.add("hide"); $("regForm").classList.add("hide");
+  $("setPinForm").classList.remove("hide"); $("authErr").textContent = "";
 });
-$("tabLogin").addEventListener("click", function () {
-  $("tabLogin").classList.add("on"); $("tabReg").classList.remove("on");
-  $("loginForm").classList.remove("hide"); $("regForm").classList.add("hide");
+function refreshSavedStudent() {
+  var line = $("savedStudentLine");
+  if (savedStudent && savedStudent.id) {
+    line.textContent = "അസ്സലാമു അലൈക്കും, " + (savedStudent.name || "") + " 👋 PIN എഴുതൂ.";
+    line.classList.remove("hide"); $("switchStudent").classList.remove("hide");
+  } else {
+    line.classList.add("hide"); $("switchStudent").classList.add("hide");
+  }
+}
+$("switchStudent").addEventListener("click", function () {
+  savedStudent = null; localStorage.removeItem("madrassaSavedStudent");
+  refreshSavedStudent(); $("loginPin").value = ""; $("loginPin").focus();
 });
+refreshSavedStudent();
 
 function authDone(data) {
   if (!data || !data.ok) { $("authErr").textContent = (data && data.error) || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ."; return; }
   session = { id: data.student.id, token: data.token, name: data.student.name };
-  localStorage.setItem("madrassaStudent", JSON.stringify(session));
+  // Save the student (not the PIN, not the token): next time PIN only.
+  savedStudent = { id: data.student.id, name: data.student.name };
+  localStorage.setItem("madrassaSavedStudent", JSON.stringify(savedStudent));
+  localStorage.removeItem("madrassaStudent");
+  refreshSavedStudent();
   loadHome();
+}
+function pinPairOk(pin, pin2) {
+  if (!/^[0-9]{4}$/.test(pin)) { $("authErr").textContent = "PIN 4 അക്കം വേണം."; return false; }
+  if (pin !== pin2) { $("authErr").textContent = "രണ്ട് PIN-ഉം ഒരുപോലെ അല്ല. വീണ്ടും എഴുതൂ."; return false; }
+  return true;
 }
 $("regForm").addEventListener("submit", function (e) {
   e.preventDefault(); $("authErr").textContent = "";
-  api("register", { name: $("regName").value.trim(), roll: $("regRoll").value.trim(), mobile: $("regMobile").value.trim() })
+  var pin = $("regPin").value.trim();
+  if (!pinPairOk(pin, $("regPin2").value.trim())) return;
+  api("register", { name: $("regName").value.trim(), roll: $("regRoll").value.trim(),
+    mobile: $("regMobile").value.trim(), pin: pin })
     .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
 });
 $("loginForm").addEventListener("submit", function (e) {
   e.preventDefault(); $("authErr").textContent = "";
-  api("login", { roll: $("loginRoll").value.trim(), mobile: $("loginMobile").value.trim() })
+  var pin = $("loginPin").value.trim();
+  if (!/^[0-9]{4}$/.test(pin)) { $("authErr").textContent = "PIN 4 അക്കം വേണം."; return; }
+  api("loginPin", { pin: pin, id: savedStudent ? savedStudent.id : "" })
+    .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
+});
+$("setPinForm").addEventListener("submit", function (e) {
+  e.preventDefault(); $("authErr").textContent = "";
+  var pin = $("setPinPin").value.trim();
+  if (!pinPairOk(pin, $("setPinPin2").value.trim())) return;
+  api("setPin", { roll: $("setPinRoll").value.trim(), mobile: $("setPinMobile").value.trim(), pin: pin })
     .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
 });
 $("logoutBtn").addEventListener("click", function () {
-  session = null; home = null; localStorage.removeItem("madrassaStudent");
-  $("authView").classList.remove("hide"); $("mainNav").classList.add("hide"); show("todayView");
-  $("todayView").classList.add("hide");
+  session = null; home = null;
+  $("mainNav").classList.add("hide"); show("todayView"); $("todayView").classList.add("hide");
+  $("roleView").classList.add("hide"); $("authView").classList.remove("hide");
+  showAuthTab(true); refreshSavedStudent(); $("loginPin").value = "";
 });
 
 function taskRow(icon, title, desc, done, view) {
@@ -79,7 +127,7 @@ function loadHome() {
   api("home", { id: session.id, token: session.token }).then(function (data) {
     if (!data.ok) { $("authErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യൂ."; return; }
     home = data;
-    $("authView").classList.add("hide"); $("mainNav").classList.remove("hide");
+    $("authView").classList.add("hide"); $("roleView").classList.add("hide"); $("mainNav").classList.remove("hide");
     $("dateLine").textContent = data.dateText + " · അഞ്ചാം ക്ലാസ്";
     $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + data.student.name + " 👋";
     $("dayLine").textContent = "ദിവസം " + data.day + " / 10 · ഇന്ന് 4 കാര്യങ്ങൾ ചെയ്യണം";
@@ -203,7 +251,6 @@ function renderMarks() {
   }).join("") : '<p class="small">ഇപ്പോൾ മാർക്ക് ഇല്ല. ഇന്ന് പഠിക്കാം.</p>';
 }
 
-if (session && session.id && session.token) loadHome();
 
 // ---------- Voice recording (WAV, AI-friendly) ----------
 function encodeWav(buffers, sampleRate) {
@@ -282,3 +329,43 @@ function encodeWav(buffers, sampleRate) {
     reader.readAsDataURL(blob);
   });
 });
+
+/* One page, both logins */
+var teacherToken = localStorage.getItem("madrassaTeacherToken") || sessionStorage.getItem("madrassaTeacherToken") || "";
+if (teacherToken) localStorage.setItem("madrassaTeacherToken", teacherToken);
+function tickT(b){return b?"✅":"—";}
+$("roleStudent").addEventListener("click",function(){$("roleView").classList.add("hide");$("authView").classList.remove("hide");});
+$("roleTeacher").addEventListener("click",function(){if(teacherToken){loadTeacher();}else{$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");}});
+$("studentBack").addEventListener("click",function(){$("authView").classList.add("hide");$("roleView").classList.remove("hide");});
+$("teacherBack").addEventListener("click",function(){$("teacherAuthView").classList.add("hide");$("roleView").classList.remove("hide");});
+$("teacherLoginForm").addEventListener("submit",function(e){e.preventDefault();$("teacherAuthErr").textContent="";
+ api("teacherLogin",{username:$("teacherUsername").value.trim(),password:$("teacherPassword").value}).then(function(d){
+  if(!d.ok){$("teacherAuthErr").textContent=d.error||"തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ.";return;}
+  teacherToken=d.token;localStorage.setItem("madrassaTeacherToken",teacherToken);$("teacherPassword").value="";loadTeacher();
+ }).catch(function(err){$("teacherAuthErr").textContent=err.message;});});
+function loadTeacher(){api("teacherData",{token:teacherToken}).then(function(d){
+ if(!d.ok){teacherToken="";localStorage.removeItem("madrassaTeacherToken");sessionStorage.removeItem("madrassaTeacherToken");$("teacherDashView").classList.add("hide");$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");$("teacherAuthErr").textContent=d.error||"വീണ്ടും ലോഗിൻ ചെയ്യൂ.";return;}
+ $("roleView").classList.add("hide");$("teacherAuthView").classList.add("hide");$("teacherDashView").classList.remove("hide");
+ $("teacherDashSub").textContent=d.dateText+" · ദിവസം "+d.day+" / 10 · "+d.students.length+" കുട്ടികൾ";
+ $("teacherStudentList").innerHTML=d.students.length?"<table><tr><th>കുട്ടി</th><th>ചോദ്യം</th><th>യാസീൻ</th><th>ഹദ്ദാദ്</th><th>ഖുർആൻ</th><th>മാർക്ക്</th><th></th></tr>"+d.students.map(function(s){return "<tr><td><b>"+esc(s.name)+"</b><br><span class='small'>റോൾ "+esc(s.roll)+(s.mobile?"<br>"+esc(s.mobile):"")+(s.repeats.length?"<br>വീണ്ടും: ആയത്ത് "+s.repeats.join(", "):"")+"</span></td><td>"+tickT(s.today.quiz)+"</td><td>"+tickT(s.today.yaseen)+"</td><td>"+tickT(s.today.haddad)+"</td><td>"+tickT(s.today.quran)+"</td><td>"+esc(s.recentMarks)+"</td><td><button type='button' class='removeBtn' data-remove-student='"+esc(s.id)+"' data-student-name='"+esc(s.name)+"'>നീക്കൂ</button></td></tr>";}).join("")+"</table>":'<p class="small">ഇപ്പോൾ കുട്ടികൾ ഇല്ല.</p>';
+ $("teacherVoiceList").innerHTML=(d.voices&&d.voices.length)?d.voices.map(function(v){return "<p><b>"+esc(v.name)+"</b> · "+esc(v.date)+" · "+esc(v.portion)+"<br>AI മാർക്ക്: <b>"+esc(v.mark)+" / 10</b> · "+esc(v.feedback)+'<br><a href="'+esc(v.fileUrl)+'" target="_blank">▶ വോയ്സ് കേൾക്കൂ</a></p>';}).join(""):'<p class="small">ഇപ്പോൾ വോയ്സ് ഇല്ല.</p>';
+ $("teacherFbStudent").innerHTML=d.students.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+" (റോൾ "+esc(s.roll)+")</option>";}).join("");
+}).catch(function(err){$("teacherAuthErr").textContent=err.message;});}
+$("teacherFbSend").addEventListener("click",function(){api("teacherFeedback",{token:teacherToken,studentId:$("teacherFbStudent").value,text:$("teacherFbText").value.trim()}).then(function(d){$("teacherFbMsg").textContent=d.ok?"കുറിപ്പ് അയച്ചു ✓":(d.error||"തെറ്റാണ്.");if(d.ok)$("teacherFbText").value="";});});
+$("teacherAddForm").addEventListener("submit",function(e){e.preventDefault();$("teacherAddMsg").textContent="";
+ api("teacherAddStudent",{token:teacherToken,name:$("teacherAddName").value.trim(),roll:$("teacherAddRoll").value.trim(),mobile:$("teacherAddMobile").value.trim(),pin:$("teacherAddPin").value.trim()}).then(function(d){
+  if(!d.ok){$("teacherAddMsg").textContent=d.error||"തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ.";return;}
+  $("teacherAddMsg").textContent=d.message||"കുട്ടിയെ ചേർത്തു ✓";
+  $("teacherAddName").value="";$("teacherAddRoll").value="";$("teacherAddMobile").value="";$("teacherAddPin").value="";loadTeacher();
+ }).catch(function(err){$("teacherAddMsg").textContent=err.message;});});
+$("teacherStudentList").addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("[data-remove-student]"):null;if(!b)return;
+ var name=b.getAttribute("data-student-name")||"ഈ കുട്ടി";
+ if(!window.confirm(name+" നീക്കണോ? മാർക്കും വോയ്സും എല്ലാം പോകും."))return;
+ b.disabled=true;$("teacherStudentMsg").textContent="";
+ api("teacherRemoveStudent",{token:teacherToken,studentId:b.getAttribute("data-remove-student")}).then(function(d){
+  if(!d.ok){b.disabled=false;$("teacherStudentMsg").textContent=d.error||"തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ.";return;}
+  $("teacherStudentMsg").textContent=d.message||"നീക്കി ✓";loadTeacher();
+ }).catch(function(err){b.disabled=false;$("teacherStudentMsg").textContent=err.message;});});
+$("teacherRefresh").addEventListener("click",loadTeacher);
+$("teacherLogout").addEventListener("click",function(){teacherToken="";localStorage.removeItem("madrassaTeacherToken");sessionStorage.removeItem("madrassaTeacherToken");$("teacherDashView").classList.add("hide");$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");});

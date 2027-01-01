@@ -1,9 +1,19 @@
 # മദ്രസ അഞ്ചാം ക്ലാസ് — GitHub Pages version
 
-Two separate pages, no hidden tricks:
+One page, both logins (Muhammed's choice, 2027-01-01):
 
-- **Students:** `index.html` — register / login only. No teacher link or hint anywhere.
-- **Teachers (all ustads, same login):** `teachers.html` — separate login page. Share this link + username `MHM CLASS 5` + the shared password with other ustads. Never send it to students.
+- **Students:** `index.html` → “ഞാൻ കുട്ടിയാണ്” — register with a self-made 4-digit PIN;
+  next time PIN only (student saved on the phone, PIN/token never saved).
+  Older students without a PIN use “PIN ഇല്ലേ? ആദ്യം PIN ഉണ്ടാക്കൂ” once (roll + mobile).
+- **Teachers (all ustads, same login):** `index.html` → “ഞാൻ ഉസ്താദാണ്”, or `teachers.html`.
+  Username `MHM CLASS 5` + the shared password Muhammed created (never stored in code).
+  Login is saved (token only, 30 days); logout is the only way back to the login screen.
+  Dashboard can add students (name, roll, mobile, PIN) and remove a student
+  (confirm first; their marks/voices/feedback rows are removed too).
+
+> ⚠️ After editing `code.gs`, redeploy it in Apps Script
+> (**Deploy → Manage deployments → Edit → New version**) or PIN/add/remove will not work live.
+> The `pinHash` column is added to the Students sheet automatically on first call.
 
 Backend is Google Apps Script + a Google Sheet (free). GitHub Pages only hosts the pages.
 

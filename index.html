@@ -5,37 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>മദ്രസ · അഞ്ചാം ക്ലാസ്</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6b43">
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div class="brand">🌙 മദ്രസ · അഞ്ചാം ക്ലാസ്</div><div class="badge" id="qBadge">120 ചോദ്യങ്ങൾ</div></div>
   <div class="hero"><h1>ഇന്ന് പഠിക്കാം ⭐</h1><p class="sub" id="dateLine">അഞ്ചാം ക്ലാസ്</p></div>
 
-  <!-- ലോഗിൻ / രജിസ്റ്റർ -->
-  <section id="authView" class="card">
+  <!-- ആരാണ്? -->
+  <section id="roleView" class="card">
     <p><b>അസ്സലാമു അലൈക്കും 👋</b></p>
-    <p>ആദ്യം രജിസ്റ്റർ ചെയ്യൂ. രജിസ്റ്റർ ചെയ്തിട്ടുണ്ടെങ്കിൽ ലോഗിൻ ചെയ്യൂ.</p>
+    <p>ആരാണ് വന്നത്? തൊടൂ.</p>
+    <button class="btn" id="roleStudent" type="button">🧒 ഞാൻ കുട്ടിയാണ്</button>
+    <button class="btn btn2" id="roleTeacher" type="button">👳 ഞാൻ ഉസ്താദാണ്</button>
+    <p class="small">ഫോണിൽ സേവ് ചെയ്യാൻ: മെനുവിൽ “Add to Home Screen” തൊടൂ.</p>
+  </section>
+
+  <!-- ഉസ്താദ് ലോഗിൻ -->
+  <section id="teacherAuthView" class="card hide">
+    <p><b>ഉസ്താദ് ലോഗിൻ</b></p>
+    <form id="teacherLoginForm">
+      <label>പേര്</label>
+      <input id="teacherUsername" value="MHM CLASS 5" autocomplete="username">
+      <label>രഹസ്യ വാക്ക്</label>
+      <input id="teacherPassword" type="password" autocomplete="current-password">
+      <button class="btn" type="submit">അകത്തു കയറൂ →</button>
+    </form>
+    <p class="err" id="teacherAuthErr"></p>
+    <button class="btn btn2" id="teacherBack" type="button">← തിരികെ</button>
+  </section>
+
+  <!-- ലോഗിൻ / രജിസ്റ്റർ -->
+  <section id="authView" class="card hide">
+    <p><b>അസ്സലാമു അലൈക്കും 👋</b></p>
+    <p id="savedStudentLine" class="hide"></p>
     <div class="tabs">
-      <button id="tabReg" class="on" type="button">രജിസ്റ്റർ</button>
-      <button id="tabLogin" type="button">ലോഗിൻ</button>
+      <button id="tabLogin" class="on" type="button">PIN ലോഗിൻ</button>
+      <button id="tabReg" type="button">രജിസ്റ്റർ</button>
     </div>
-    <form id="regForm">
+    <form id="loginForm">
+      <label>നിന്റെ PIN (4 അക്കം)</label>
+      <input id="loginPin" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •">
+      <button class="btn" type="submit">അകത്തു കയറൂ →</button>
+      <button class="btn btn2 hide" id="switchStudent" type="button">ഞാൻ വേറെ കുട്ടിയാണ്</button>
+    </form>
+    <form id="regForm" class="hide">
       <label>നിന്റെ പേര്</label>
       <input id="regName" autocomplete="name" placeholder="ഉദാ: ആയിഷ">
       <label>റോൾ നമ്പർ</label>
       <input id="regRoll" inputmode="numeric" placeholder="5">
       <label>മൊബൈൽ നമ്പർ</label>
       <input id="regMobile" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
+      <label>നിന്റെ PIN ഉണ്ടാക്കൂ (4 അക്കം)</label>
+      <input id="regPin" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+      <label>PIN വീണ്ടും എഴുതൂ</label>
+      <input id="regPin2" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •">
+      <p class="small">ഈ PIN ഓർത്തു വെക്കൂ. അടുത്ത തവണ PIN മാത്രം മതി.</p>
       <button class="btn" type="submit">തുടങ്ങാം →</button>
     </form>
-    <form id="loginForm" class="hide">
+    <button class="btn btn2" id="showSetPin" type="button">PIN ഇല്ലേ? ആദ്യം PIN ഉണ്ടാക്കൂ</button>
+    <form id="setPinForm" class="hide">
       <label>റോൾ നമ്പർ</label>
-      <input id="loginRoll" inputmode="numeric" placeholder="5">
+      <input id="setPinRoll" inputmode="numeric" placeholder="5">
       <label>മൊബൈൽ നമ്പർ</label>
-      <input id="loginMobile" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
-      <button class="btn" type="submit">ലോഗിൻ ചെയ്യൂ →</button>
+      <input id="setPinMobile" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
+      <label>പുതിയ PIN ഉണ്ടാക്കൂ (4 അക്കം)</label>
+      <input id="setPinPin" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+      <label>PIN വീണ്ടും എഴുതൂ</label>
+      <input id="setPinPin2" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •">
+      <button class="btn" type="submit">PIN സേവ് ചെയ്യൂ →</button>
     </form>
     <p class="err" id="authErr"></p>
+    <button class="btn btn2" id="studentBack" type="button">← തിരികെ</button>
+  </section>
+
+  <!-- ഉസ്താദ് പേജ് -->
+  <section id="teacherDashView" class="hide">
+    <div class="card"><b>കുട്ടികൾ — ഇന്ന്</b><p class="small" id="teacherDashSub"></p><div id="teacherStudentList"></div><p id="teacherStudentMsg"></p></div>
+    <div class="card"><b>➕ പുതിയ കുട്ടിയെ ചേർക്കൂ</b>
+      <form id="teacherAddForm">
+        <label>കുട്ടിയുടെ പേര്</label><input id="teacherAddName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
+        <label>റോൾ നമ്പർ</label><input id="teacherAddRoll" inputmode="numeric" placeholder="5">
+        <label>മൊബൈൽ നമ്പർ</label><input id="teacherAddMobile" inputmode="tel" placeholder="98XXXXXXXX">
+        <label>കുട്ടിയുടെ PIN (4 അക്കം)</label><input id="teacherAddPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+        <button class="btn" type="submit">കുട്ടിയെ ചേർക്കൂ</button>
+      </form>
+      <p id="teacherAddMsg"></p>
+    </div>
+    <div class="card"><b>🎙️ കുട്ടികളുടെ വോയ്സ് + AI മാർക്ക്</b><div id="teacherVoiceList"></div></div>
+    <div class="card"><b>കുട്ടിക്ക് കുറിപ്പ് അയക്കൂ</b>
+      <label>കുട്ടി</label><select id="teacherFbStudent"></select>
+      <label>കുറിപ്പ്</label><textarea id="teacherFbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതൂ."></textarea>
+      <button class="btn" id="teacherFbSend" type="button">അയക്കൂ</button><p id="teacherFbMsg"></p>
+    </div>
+    <button class="btn btn2" id="teacherRefresh" type="button">വീണ്ടും നോക്കൂ</button>
+    <button class="btn btn2" id="teacherLogout" type="button">ലോഗ് ഔട്ട്</button>
   </section>
 
   <!-- ഇന്ന് -->

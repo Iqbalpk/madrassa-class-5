@@ -27,6 +27,18 @@
       <b>കുട്ടികൾ — ഇന്ന്</b>
       <p class="small" id="dashSub"></p>
       <div id="studentList"></div>
+      <p id="studentMsg"></p>
+    </div>
+    <div class="card">
+      <b>➕ പുതിയ കുട്ടിയെ ചേർക്കൂ</b>
+      <form id="addForm">
+        <label>കുട്ടിയുടെ പേര്</label><input id="addName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
+        <label>റോൾ നമ്പർ</label><input id="addRoll" inputmode="numeric" placeholder="5">
+        <label>മൊബൈൽ നമ്പർ</label><input id="addMobile" inputmode="tel" placeholder="98XXXXXXXX">
+        <label>കുട്ടിയുടെ PIN (4 അക്കം)</label><input id="addPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+        <button class="btn" type="submit">കുട്ടിയെ ചേർക്കൂ</button>
+      </form>
+      <p id="addMsg"></p>
     </div>
     <div class="card"><b>🎙️ കുട്ടികളുടെ വോയ്സ് + AI മാർക്ക്</b><div id="voiceList"></div></div>
     <div class="card">

@@ -1,6 +1,7 @@
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
-var token = sessionStorage.getItem("madrassaTeacherToken") || "";
+var token = localStorage.getItem("madrassaTeacherToken") || sessionStorage.getItem("madrassaTeacherToken") || "";
+if (token) localStorage.setItem("madrassaTeacherToken", token);
 
 function api(action, params) {
   return new Promise(function (resolve, reject) {
@@ -31,23 +32,27 @@ $("loginForm").addEventListener("submit", function (e) {
   api("teacherLogin", { username: $("username").value.trim(), password: $("password").value }).then(function (data) {
     if (!data.ok) { $("loginErr").textContent = data.error || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ."; return; }
     token = data.token;
-    sessionStorage.setItem("madrassaTeacherToken", token);
+    localStorage.setItem("madrassaTeacherToken", token);
+    $("password").value = "";
     loadDash();
   }).catch(function (err) { $("loginErr").textContent = err.message; });
 });
 
 function loadDash() {
   api("teacherData", { token: token }).then(function (data) {
-    if (!data.ok) { $("loginErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യൂ."; return; }
+    if (!data.ok) { token = ""; localStorage.removeItem("madrassaTeacherToken"); sessionStorage.removeItem("madrassaTeacherToken"); $("dashView").classList.add("hide"); $("loginView").classList.remove("hide"); $("loginErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യൂ."; return; }
     $("loginView").classList.add("hide"); $("dashView").classList.remove("hide");
     $("dashSub").textContent = data.dateText + " · ദിവസം " + data.day + " / 10 · " + data.students.length + " കുട്ടികൾ";
     $("studentList").innerHTML = data.students.length
-      ? "<table><tr><th>കുട്ടി</th><th>ചോദ്യം</th><th>യാസീൻ</th><th>ഹദ്ദാദ്</th><th>ഖുർആൻ</th><th>മാർക്ക്</th></tr>" +
+      ? "<table><tr><th>കുട്ടി</th><th>ചോദ്യം</th><th>യാസീൻ</th><th>ഹദ്ദാദ്</th><th>ഖുർആൻ</th><th>മാർക്ക്</th><th></th></tr>" +
         data.students.map(function (s) {
           return "<tr><td><b>" + esc(s.name) + "</b><br><span class='small'>റോൾ " + esc(s.roll) +
+            (s.mobile ? "<br>" + esc(s.mobile) : "") +
             (s.repeats.length ? "<br>വീണ്ടും: ആയത്ത് " + s.repeats.join(", ") : "") + "</span></td>" +
             "<td>" + tick(s.today.quiz) + "</td><td>" + tick(s.today.yaseen) + "</td><td>" + tick(s.today.haddad) +
-            "</td><td>" + tick(s.today.quran) + "</td><td>" + esc(s.recentMarks) + "</td></tr>";
+            "</td><td>" + tick(s.today.quran) + "</td><td>" + esc(s.recentMarks) + "</td>" +
+            "<td><button type='button' class='removeBtn' data-remove-student='" + esc(s.id) +
+            "' data-student-name='" + esc(s.name) + "'>നീക്കൂ</button></td></tr>";
         }).join("") + "</table>"
       : '<p class="small">ഇപ്പോൾ കുട്ടികൾ ഇല്ല.</p>';
     $("voiceList").innerHTML = (data.voices && data.voices.length)
@@ -69,9 +74,31 @@ $("fbSend").addEventListener("click", function () {
     if (data.ok) $("fbText").value = "";
   }).catch(function (err) { $("fbMsg").textContent = err.message; });
 });
+$("addForm").addEventListener("submit", function (e) {
+  e.preventDefault(); $("addMsg").textContent = "";
+  api("teacherAddStudent", { token: token, name: $("addName").value.trim(),
+    roll: $("addRoll").value.trim(), mobile: $("addMobile").value.trim(),
+    pin: $("addPin").value.trim() }).then(function (data) {
+    if (!data.ok) { $("addMsg").textContent = data.error || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ."; return; }
+    $("addMsg").textContent = data.message || "കുട്ടിയെ ചേർത്തു ✓";
+    $("addName").value = ""; $("addRoll").value = ""; $("addMobile").value = ""; $("addPin").value = "";
+    loadDash();
+  }).catch(function (err) { $("addMsg").textContent = err.message; });
+});
+$("studentList").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-remove-student]") : null;
+  if (!b) return;
+  var name = b.getAttribute("data-student-name") || "ഈ കുട്ടി";
+  if (!window.confirm(name + " നീക്കണോ? മാർക്കും വോയ്സും എല്ലാം പോകും.")) return;
+  b.disabled = true; $("studentMsg").textContent = "";
+  api("teacherRemoveStudent", { token: token, studentId: b.getAttribute("data-remove-student") }).then(function (data) {
+    if (!data.ok) { b.disabled = false; $("studentMsg").textContent = data.error || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ."; return; }
+    $("studentMsg").textContent = data.message || "നീക്കി ✓"; loadDash();
+  }).catch(function (err) { b.disabled = false; $("studentMsg").textContent = err.message; });
+});
 $("refreshBtn").addEventListener("click", loadDash);
 $("logoutBtn").addEventListener("click", function () {
-  token = ""; sessionStorage.removeItem("madrassaTeacherToken");
+  token = ""; localStorage.removeItem("madrassaTeacherToken"); sessionStorage.removeItem("madrassaTeacherToken");
   $("dashView").classList.add("hide"); $("loginView").classList.remove("hide");
 });
 
