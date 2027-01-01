@@ -100,3 +100,31 @@ body{background:linear-gradient(180deg,#b8f0d0 0,#e6f7ff 45%,#fff7d6 100%)}
 .removeBtn:disabled{opacity:.5}
 .pinInput{text-align:center;font-size:34px;font-weight:900;letter-spacing:14px;padding:18px 10px}
 #savedStudentLine{font-size:20px;font-weight:900;color:#075c38;text-align:center}
+
+/* Serious login page — proper, clean, no childish styling */
+body{background:#f4f6f5}
+body:before{content:none}
+.wrap{max-width:560px;padding-top:28px}
+.top{margin-bottom:18px}
+.brand{background:none;box-shadow:none;border-radius:0;padding:0;font-size:17px;font-weight:700;color:#174c36;letter-spacing:.2px}
+.badge{background:none;box-shadow:none;border:1px solid #c9d6cf;border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600;color:#486155}
+.hero{background:#174c36;border-radius:8px;padding:26px 24px;margin:0 0 18px;box-shadow:none}
+.hero:after{content:none}
+.hero h1{font-size:28px;font-weight:700;text-shadow:none;margin:0 0 6px}
+.hero .sub{color:#cfded6;font-size:15px}
+#roleView,#teacherAuthView,#authView{background:#fff;border:1px solid #d9e2dc;border-radius:8px;box-shadow:0 2px 10px rgba(23,76,54,.06);padding:28px 24px;text-align:left}
+.loginTitle{font-size:22px;font-weight:700;color:#174c36;margin:0 0 8px}
+.loginSub{color:#52665c;font-size:15px;margin:0 0 8px;line-height:1.6}
+.loginNote{margin-top:18px;line-height:1.6}
+#roleStudent,#roleTeacher{font-size:17px;font-weight:600;padding:15px;border-radius:6px;box-shadow:none}
+#roleStudent{background:#174c36;color:#fff}
+#roleTeacher{background:#fff;color:#174c36;border:1px solid #174c36}
+#teacherAuthView .btn,#authView .btn{font-size:16px;font-weight:600;padding:14px;border-radius:6px;box-shadow:none;background:#174c36}
+#teacherAuthView .btn2,#authView .btn2{background:#fff;color:#174c36;border:1px solid #c9d6cf}
+#teacherAuthView label,#authView label{font-size:15px;font-weight:600;color:#2c463a}
+#teacherAuthView input,#authView input{border:1px solid #c9d6cf;border-radius:6px;padding:13px;font-size:16px;background:#fff}
+#teacherAuthView input:focus,#authView input:focus{outline:2px solid #9fc3ae;border-color:#174c36}
+#authView .tabs{background:#eef2f0;border-radius:6px}
+#authView .tabs button{font-size:15px;font-weight:600;border-radius:4px;padding:11px}
+#authView .tabs button.on{background:#174c36;box-shadow:none}
+#authView .pinInput{font-size:26px;letter-spacing:10px}
