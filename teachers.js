@@ -25,7 +25,7 @@ function api(action, params) {
   });
 }
 function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-function tick(b) { return b ? "✅" : "—"; }
+function tick(b) { return b ? "✓" : "—"; }
 
 $("loginForm").addEventListener("submit", function (e) {
   e.preventDefault(); $("loginErr").textContent = "";
@@ -40,7 +40,7 @@ $("loginForm").addEventListener("submit", function (e) {
 
 function loadDash() {
   api("teacherData", { token: token }).then(function (data) {
-    if (!data.ok) { token = ""; localStorage.removeItem("madrassaTeacherToken"); sessionStorage.removeItem("madrassaTeacherToken"); $("dashView").classList.add("hide"); $("loginView").classList.remove("hide"); $("loginErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യൂ."; return; }
+    if (!data.ok) { token = ""; localStorage.removeItem("madrassaTeacherToken"); sessionStorage.removeItem("madrassaTeacherToken"); $("dashView").classList.add("hide"); $("loginView").classList.remove("hide"); $("loginErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യുക."; return; }
     $("loginView").classList.add("hide"); $("dashView").classList.remove("hide");
     $("dashSub").textContent = data.dateText + " · ദിവസം " + data.day + " / 10 · " + data.students.length + " കുട്ടികൾ";
     $("studentList").innerHTML = data.students.length
@@ -59,7 +59,7 @@ function loadDash() {
       ? data.voices.map(function (v) {
           return "<p><b>" + esc(v.name) + "</b> · " + esc(v.date) + " · " + esc(v.portion) +
             "<br>AI മാർക്ക്: <b>" + esc(v.mark) + " / 10</b> · " + esc(v.feedback) +
-            '<br><a href="' + esc(v.fileUrl) + '" target="_blank">▶ വോയ്സ് കേൾക്കൂ</a></p>';
+            '<br><a href="' + esc(v.fileUrl) + '" target="_blank">ശബ്ദരേഖ കേൾക്കുക</a></p>';
         }).join("")
       : '<p class="small">ഇപ്പോൾ വോയ്സ് ഇല്ല.</p>';
     $("fbStudent").innerHTML = data.students.map(function (s) {
@@ -103,3 +103,14 @@ $("logoutBtn").addEventListener("click", function () {
 });
 
 if (token) loadDash();
+
+$("clearAllBtn").addEventListener("click", function () {
+  if (!window.confirm("എല്ലാ ഡെമോ ഡാറ്റയും മായ്ക്കണോ?")) return;
+  if (!window.confirm("ഉറപ്പാണോ? ഈ പ്രവർത്തനം തിരികെ എടുക്കാനാവില്ല.")) return;
+  var b = $("clearAllBtn"); b.disabled = true; $("clearAllMsg").textContent = "മായ്ക്കുന്നു...";
+  api("teacherClearAllData", { token: token, confirm: "CLEAR" }).then(function (data) {
+    b.disabled = false;
+    $("clearAllMsg").textContent = data.ok ? (data.message || "മായ്ച്ചു.") : (data.error || "മായ്ക്കാൻ കഴിഞ്ഞില്ല.");
+    if (data.ok) loadDash();
+  }).catch(function (err) { b.disabled = false; $("clearAllMsg").textContent = err.message; });
+});

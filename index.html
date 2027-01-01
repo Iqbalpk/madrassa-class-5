@@ -2,9 +2,9 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>മദ്രസ · അഞ്ചാം ക്ലാസ്</title>
-<link rel="stylesheet" href="style.css?v=20270101-2">
+<link rel="stylesheet" href="style.css?v=20270101-premium">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b6b43">
 </head>
@@ -72,7 +72,7 @@
       <input id="setPinMobile" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
       <label>പുതിയ PIN സൃഷ്ടിക്കുക (നാല് അക്കം)</label>
       <input id="setPinPin" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
-      <label>PIN വീണ്ടും എഴുതൂ</label>
+      <label>PIN വീണ്ടും നൽകുക</label>
       <input id="setPinPin2" class="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •">
       <button class="btn" type="submit">PIN സൂക്ഷിക്കുക</button>
     </form>
@@ -82,24 +82,25 @@
 
   <!-- ഉസ്താദ് പേജ് -->
   <section id="teacherDashView" class="hide">
-    <div class="card"><b>കുട്ടികൾ — ഇന്ന്</b><p class="small" id="teacherDashSub"></p><div id="teacherStudentList"></div><p id="teacherStudentMsg"></p></div>
-    <div class="card"><b>➕ പുതിയ കുട്ടിയെ ചേർക്കൂ</b>
+    <div class="card"><b>വിദ്യാർത്ഥികൾ — ഇന്നത്തെ പുരോഗതി</b><p class="small" id="teacherDashSub"></p><div id="teacherStudentList"></div><p id="teacherStudentMsg"></p></div>
+    <div class="card"><b>പുതിയ വിദ്യാർത്ഥിയെ ചേർക്കുക</b>
       <form id="teacherAddForm">
-        <label>കുട്ടിയുടെ പേര്</label><input id="teacherAddName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
+        <label>വിദ്യാർത്ഥിയുടെ പേര്</label><input id="teacherAddName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
         <label>റോൾ നമ്പർ</label><input id="teacherAddRoll" inputmode="numeric" placeholder="5">
         <label>മൊബൈൽ നമ്പർ</label><input id="teacherAddMobile" inputmode="tel" placeholder="98XXXXXXXX">
-        <label>കുട്ടിയുടെ PIN (4 അക്കം)</label><input id="teacherAddPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
-        <button class="btn" type="submit">കുട്ടിയെ ചേർക്കൂ</button>
+        <label>വിദ്യാർത്ഥിയുടെ PIN (നാല് അക്കം)</label><input id="teacherAddPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+        <button class="btn" type="submit">വിദ്യാർത്ഥിയെ ചേർക്കുക</button>
       </form>
       <p id="teacherAddMsg"></p>
     </div>
-    <div class="card"><b>🎙️ കുട്ടികളുടെ വോയ്സ് + AI മാർക്ക്</b><div id="teacherVoiceList"></div></div>
-    <div class="card"><b>കുട്ടിക്ക് കുറിപ്പ് അയക്കൂ</b>
-      <label>കുട്ടി</label><select id="teacherFbStudent"></select>
-      <label>കുറിപ്പ്</label><textarea id="teacherFbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതൂ."></textarea>
-      <button class="btn" id="teacherFbSend" type="button">അയക്കൂ</button><p id="teacherFbMsg"></p>
+    <div class="card"><b>വിദ്യാർത്ഥികളുടെ ശബ്ദരേഖകളും AI മാർക്കും</b><div id="teacherVoiceList"></div></div>
+    <div class="card"><b>വിദ്യാർത്ഥിക്ക് കുറിപ്പ് അയയ്ക്കുക</b>
+      <label>വിദ്യാർത്ഥി</label><select id="teacherFbStudent"></select>
+      <label>കുറിപ്പ്</label><textarea id="teacherFbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതുക."></textarea>
+      <button class="btn" id="teacherFbSend" type="button">അയയ്ക്കുക</button><p id="teacherFbMsg"></p>
     </div>
-    <button class="btn btn2" id="teacherRefresh" type="button">വീണ്ടും നോക്കൂ</button>
+    <div class="card dangerCard"><b>ഡെമോ ഡാറ്റ മായ്ക്കുക</b><p class="small">എല്ലാ വിദ്യാർത്ഥികളുടെയും മാർക്ക്, ശബ്ദരേഖ, കുറിപ്പ് എന്നിവ നീക്കം ചെയ്യും. ഈ പ്രവർത്തനം തിരികെ എടുക്കാനാവില്ല.</p><button class="btn dangerBtn" id="teacherClearAll" type="button">എല്ലാ ഡെമോ ഡാറ്റയും മായ്ക്കുക</button><p id="teacherClearMsg"></p></div>
+    <button class="btn btn2" id="teacherRefresh" type="button">പുതുക്കുക</button>
     <button class="btn btn2" id="teacherLogout" type="button">ലോഗ് ഔട്ട്</button>
   </section>
 
@@ -111,7 +112,7 @@
       <div id="taskList"></div>
     </div>
     <div class="card" id="noteCard">
-      <b>നിനക്കുള്ള കുറിപ്പ്</b>
+      <b>ഉസ്താദിന്റെ കുറിപ്പ്</b>
       <div id="notes"></div>
     </div>
     <button class="btn btn2" id="logoutBtn" type="button">ലോഗ് ഔട്ട്</button>
@@ -124,7 +125,7 @@
       <p class="small" id="quizSub"></p>
       <div id="quizList"></div>
       <p class="err" id="quizErr"></p>
-      <button class="btn" id="quizSubmit" type="button">ഉത്തരം അയക്കൂ</button>
+      <button class="btn" id="quizSubmit" type="button">ഉത്തരം അയയ്ക്കുക</button>
       <div id="quizResult"></div>
     </div>
   </section>
@@ -132,12 +133,12 @@
   <!-- യാസീൻ -->
   <section id="yaseenView" class="hide">
     <div class="card">
-      <b>യാസീൻ ഓതാം</b>
+      <b>സൂറത്തു യാസീൻ</b>
       <p id="yaseenRange"></p>
-      <p>ആയത്തുകൾ ഇവിടെ കാണിക്കില്ല. നമ്പർ മാത്രം. മനഃപാഠം ഓതൂ.</p>
-      <p><b>തെറ്റിയ ആയത്ത് ഉണ്ടെങ്കിൽ തൊടൂ:</b></p>
+      <p>ആയത്തുകൾ ഇവിടെ കാണിക്കില്ല. നമ്പർ മാത്രം. മനഃപാഠം ഓതുക.</p>
+      <p><b>തെറ്റിയ ആയത്ത് ഉണ്ടെങ്കിൽ തിരഞ്ഞെടുക്കുക:</b></p>
       <div id="ayatPick"></div>
-      <div class="rec"><b>🎙️ വോയ്സ് അയക്കൂ</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയക്കൂ. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-yaseen">● റെക്കോർഡ് തുടങ്ങൂ</button><audio id="recAudio-yaseen" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-yaseen">വോയ്സ് അയക്കൂ →</button><p id="recMsg-yaseen"></p></div><button class="btn" id="yaseenSubmit" type="button">ഓതി കഴിഞ്ഞു</button>
+      <div class="rec"><b>ശബ്ദരേഖ അയയ്ക്കുക</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയയ്ക്കുക. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-yaseen">റെക്കോർഡിംഗ് ആരംഭിക്കുക</button><audio id="recAudio-yaseen" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-yaseen">ശബ്ദരേഖ അയയ്ക്കുക</button><p id="recMsg-yaseen"></p></div><button class="btn" id="yaseenSubmit" type="button">പൂർത്തിയായി</button>
       <p id="yaseenMsg"></p>
       <div id="repeatBox"></div>
     </div>
@@ -146,11 +147,11 @@
   <!-- ഹദ്ദാദ് -->
   <section id="haddadView" class="hide">
     <div class="card">
-      <b>ഹദ്ദാദ് — 10 ദിവസവും</b>
+      <b>റാത്തീബുൽ ഹദ്ദാദ്</b>
       <div class="sched" id="haddadSched"></div>
-      <label>തെറ്റിയ ഭാഗം ഉണ്ടെങ്കിൽ എഴുതൂ (ഇല്ലെങ്കിൽ ഒഴിച്ചിടൂ)</label>
+      <label>തെറ്റിയ ഭാഗം ഉണ്ടെങ്കിൽ നൽകുക (ഇല്ലെങ്കിൽ ഒഴിച്ചിടൂ)</label>
       <textarea id="haddadWrong" rows="2"></textarea>
-      <div class="rec"><b>🎙️ വോയ്സ് അയക്കൂ</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയക്കൂ. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-haddad">● റെക്കോർഡ് തുടങ്ങൂ</button><audio id="recAudio-haddad" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-haddad">വോയ്സ് അയക്കൂ →</button><p id="recMsg-haddad"></p></div><button class="btn" id="haddadSubmit" type="button">മുഴുവൻ ഹദ്ദാദ് ഓതി കഴിഞ്ഞു</button>
+      <div class="rec"><b>ശബ്ദരേഖ അയയ്ക്കുക</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയയ്ക്കുക. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-haddad">റെക്കോർഡിംഗ് ആരംഭിക്കുക</button><audio id="recAudio-haddad" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-haddad">ശബ്ദരേഖ അയയ്ക്കുക</button><p id="recMsg-haddad"></p></div><button class="btn" id="haddadSubmit" type="button">മുഴുവൻ ഹദ്ദാദ് പൂർത്തിയായി</button>
       <p id="haddadMsg"></p>
     </div>
   </section>
@@ -158,11 +159,11 @@
   <!-- ഖുർആൻ -->
   <section id="quranView" class="hide">
     <div class="card">
-      <b>ഖുർആൻ ഓതാം</b>
-      <p id="quranPortion">ഇന്നത്തെ ഭാഗം ഓതൂ.</p>
-      <label>തെറ്റുകൾ ഉണ്ടെങ്കിൽ എഴുതൂ (ഇല്ലെങ്കിൽ ഒഴിച്ചിടൂ)</label>
+      <b>ഖുർആൻ പാരായണം</b>
+      <p id="quranPortion">ഇന്നത്തെ ഭാഗം ഓതുക.</p>
+      <label>തെറ്റുകൾ ഉണ്ടെങ്കിൽ നൽകുക (ഇല്ലെങ്കിൽ ഒഴിച്ചിടൂ)</label>
       <textarea id="quranWrong" rows="2"></textarea>
-      <div class="rec"><b>🎙️ വോയ്സ് അയക്കൂ</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയക്കൂ. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-quran">● റെക്കോർഡ് തുടങ്ങൂ</button><audio id="recAudio-quran" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-quran">വോയ്സ് അയക്കൂ →</button><p id="recMsg-quran"></p></div><button class="btn" id="quranSubmit" type="button">ഓതി കഴിഞ്ഞു</button>
+      <div class="rec"><b>ശബ്ദരേഖ അയയ്ക്കുക</b><p class="small">ഓതുന്നത് റെക്കോർഡ് ചെയ്ത് അയയ്ക്കുക. AI കേട്ട് മാർക്ക് തരും.</p><button class="btn btn2" type="button" id="recBtn-quran">റെക്കോർഡിംഗ് ആരംഭിക്കുക</button><audio id="recAudio-quran" controls class="hide" style="width:100%;margin-top:10px"></audio><button class="btn hide" type="button" id="recSend-quran">ശബ്ദരേഖ അയയ്ക്കുക</button><p id="recMsg-quran"></p></div><button class="btn" id="quranSubmit" type="button">പൂർത്തിയായി</button>
       <p id="quranMsg"></p>
     </div>
   </section>
@@ -170,23 +171,23 @@
   <!-- മാർക്ക് -->
   <section id="marksView" class="hide">
     <div class="card">
-      <b>എന്റെ മാർക്ക്</b>
+      <b>മാർക്ക് വിവരങ്ങൾ</b>
       <div id="marksList"></div>
     </div>
   </section>
 </div>
 
 <nav class="nav hide" id="mainNav">
-  <button data-view="todayView" class="on" type="button">🏠<br>ഇന്ന്</button>
-  <button data-view="quizView" type="button">❓<br>ചോദ്യങ്ങൾ</button>
-  <button data-view="yaseenView" type="button">🌙<br>യാസീൻ</button>
-  <button data-view="haddadView" type="button">📿<br>ഹദ്ദാദ്</button>
-  <button data-view="quranView" type="button">📖<br>ഖുർആൻ</button>
-  <button data-view="marksView" type="button">⭐<br>മാർക്ക്</button>
+  <button data-view="todayView" class="on" type="button">ഇന്ന്</button>
+  <button data-view="quizView" type="button">ചോദ്യങ്ങൾ</button>
+  <button data-view="yaseenView" type="button">യാസീൻ</button>
+  <button data-view="haddadView" type="button">ഹദ്ദാദ്</button>
+  <button data-view="quranView" type="button">ഖുർആൻ</button>
+  <button data-view="marksView" type="button">മാർക്ക്</button>
 </nav>
 
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20270101-premium"></script>
 <iframe name="voiceFrame" style="display:none"></iframe>
 </body>
 </html>

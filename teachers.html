@@ -2,59 +2,60 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ഉസ്താദുമാരുടെ ലോഗിൻ · മദ്രസ അഞ്ചാം ക്ലാസ്</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20270101-premium">
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand">🌙 മദ്രസ · അഞ്ചാം ക്ലാസ്</div><div class="badge">ഉസ്താദുമാർ</div></div>
-  <div class="hero"><h1>ഉസ്താദുമാർ ⭐</h1><p class="sub">എല്ലാ ഉസ്താദുമാർക്കും ഒരേ ലോഗിൻ</p></div>
+  <div class="top"><div class="brand">മദ്രസ പഠന പോർട്ടൽ</div><div class="badge">ഉസ്താദുമാർ</div></div>
+  <div class="hero"><h1>ഉസ്താദ് ഡാഷ്‌ബോർഡ്</h1><p class="sub">അഞ്ചാം ക്ലാസ് · പരീക്ഷാ പുനരവലോകനം</p></div>
 
   <section id="loginView" class="card">
     <form id="loginForm">
-      <label>യൂസർനെയിം</label>
+      <label>ഉപയോക്തൃ നാമം</label>
       <input id="username" value="MHM CLASS 5" autocomplete="username">
-      <label>പാസ്‌വേഡ്</label>
+      <label>രഹസ്യവാക്ക്</label>
       <input id="password" type="password" autocomplete="current-password">
-      <button class="btn" type="submit">ലോഗിൻ ചെയ്യൂ →</button>
+      <button class="btn" type="submit">ലോഗിൻ ചെയ്യുക</button>
     </form>
     <p class="err" id="loginErr"></p>
   </section>
 
   <section id="dashView" class="hide">
     <div class="card">
-      <b>കുട്ടികൾ — ഇന്ന്</b>
+      <b>വിദ്യാർത്ഥികൾ — ഇന്നത്തെ പുരോഗതി</b>
       <p class="small" id="dashSub"></p>
       <div id="studentList"></div>
       <p id="studentMsg"></p>
     </div>
     <div class="card">
-      <b>➕ പുതിയ കുട്ടിയെ ചേർക്കൂ</b>
+      <b>പുതിയ വിദ്യാർത്ഥിയെ ചേർക്കുക</b>
       <form id="addForm">
-        <label>കുട്ടിയുടെ പേര്</label><input id="addName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
+        <label>വിദ്യാർത്ഥിയുടെ പേര്</label><input id="addName" autocomplete="off" placeholder="ഉദാ: ആയിഷ">
         <label>റോൾ നമ്പർ</label><input id="addRoll" inputmode="numeric" placeholder="5">
         <label>മൊബൈൽ നമ്പർ</label><input id="addMobile" inputmode="tel" placeholder="98XXXXXXXX">
-        <label>കുട്ടിയുടെ PIN (4 അക്കം)</label><input id="addPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
-        <button class="btn" type="submit">കുട്ടിയെ ചേർക്കൂ</button>
+        <label>വിദ്യാർത്ഥിയുടെ PIN (നാല് അക്കം)</label><input id="addPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ഉദാ: 1234">
+        <button class="btn" type="submit">വിദ്യാർത്ഥിയെ ചേർക്കുക</button>
       </form>
       <p id="addMsg"></p>
     </div>
-    <div class="card"><b>🎙️ കുട്ടികളുടെ വോയ്സ് + AI മാർക്ക്</b><div id="voiceList"></div></div>
+    <div class="card"><b>വിദ്യാർത്ഥികളുടെ ശബ്ദരേഖകളും AI മാർക്കും</b><div id="voiceList"></div></div>
     <div class="card">
-      <b>കുട്ടിക്ക് കുറിപ്പ് അയക്കൂ</b>
-      <label>കുട്ടി</label>
+      <b>വിദ്യാർത്ഥിക്ക് കുറിപ്പ് അയയ്ക്കുക</b>
+      <label>വിദ്യാർത്ഥി</label>
       <select id="fbStudent"></select>
       <label>കുറിപ്പ്</label>
-      <textarea id="fbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതൂ."></textarea>
-      <button class="btn" id="fbSend" type="button">അയക്കൂ</button>
+      <textarea id="fbText" rows="3" placeholder="ഉദാ: നന്നായി ഓതി. തെറ്റിയ ആയത്ത് വീണ്ടും ഓതുക."></textarea>
+      <button class="btn" id="fbSend" type="button">അയയ്ക്കുക</button>
       <p id="fbMsg"></p>
     </div>
-    <button class="btn btn2" id="refreshBtn" type="button">വീണ്ടും നോക്കൂ</button>
+    <div class="card dangerCard"><b>ഡെമോ ഡാറ്റ മായ്ക്കുക</b><p class="small">എല്ലാ വിദ്യാർത്ഥികളുടെയും മാർക്ക്, ശബ്ദരേഖ, കുറിപ്പ് എന്നിവ നീക്കം ചെയ്യും. ഈ പ്രവർത്തനം തിരികെ എടുക്കാനാവില്ല.</p><button class="btn dangerBtn" id="clearAllBtn" type="button">എല്ലാ ഡെമോ ഡാറ്റയും മായ്ക്കുക</button><p id="clearAllMsg"></p></div>
+    <button class="btn btn2" id="refreshBtn" type="button">പുതുക്കുക</button>
     <button class="btn btn2" id="logoutBtn" type="button">ലോഗ് ഔട്ട്</button>
   </section>
 </div>
 <script src="config.js"></script>
-<script src="teachers.js"></script>
+<script src="teachers.js?v=20270101-premium"></script>
 </body>
 </html>

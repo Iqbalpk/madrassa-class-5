@@ -61,7 +61,7 @@ $("showSetPin").addEventListener("click", function () {
 function refreshSavedStudent() {
   var line = $("savedStudentLine");
   if (savedStudent && savedStudent.id) {
-    line.textContent = "അസ്സലാമു അലൈക്കും, " + (savedStudent.name || "") + " 👋 PIN എഴുതൂ.";
+    line.textContent = "അസ്സലാമു അലൈക്കും, " + (savedStudent.name || "") + " PIN നൽകുക.";
     line.classList.remove("hide"); $("switchStudent").classList.remove("hide");
   } else {
     line.classList.add("hide"); $("switchStudent").classList.add("hide");
@@ -85,7 +85,7 @@ function authDone(data) {
 }
 function pinPairOk(pin, pin2) {
   if (!/^[0-9]{4}$/.test(pin)) { $("authErr").textContent = "PIN 4 അക്കം വേണം."; return false; }
-  if (pin !== pin2) { $("authErr").textContent = "രണ്ട് PIN-ഉം ഒരുപോലെ അല്ല. വീണ്ടും എഴുതൂ."; return false; }
+  if (pin !== pin2) { $("authErr").textContent = "രണ്ട് PIN-ഉം ഒരുപോലെ അല്ല. വീണ്ടും നൽകുക."; return false; }
   return true;
 }
 $("regForm").addEventListener("submit", function (e) {
@@ -120,35 +120,35 @@ $("logoutBtn").addEventListener("click", function () {
 function taskRow(icon, title, desc, done, view) {
   return '<div class="task' + (done ? " doneTask" : "") + '"><div class="icon">' + icon + '</div><div class="grow"><b>' + esc(title) + '</b><p>' + esc(desc) + '</p></div>' +
     '<button type="button" data-go="' + view + '">' +
-    (done ? '<span class="done">കഴിഞ്ഞു ✓</span>' : '<span class="todo">ചെയ്യൂ →</span>') + "</button></div>";
+    (done ? '<span class="done">കഴിഞ്ഞു ✓</span>' : '<span class="todo">ചെയ്യുക →</span>') + "</button></div>";
 }
 function loadHome() {
   if (!session) return;
   api("home", { id: session.id, token: session.token }).then(function (data) {
-    if (!data.ok) { $("authErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യൂ."; return; }
+    if (!data.ok) { $("authErr").textContent = data.error || "വീണ്ടും ലോഗിൻ ചെയ്യുക."; return; }
     home = data;
     $("authView").classList.add("hide"); $("roleView").classList.add("hide"); $("mainNav").classList.remove("hide");
     $("dateLine").textContent = data.dateText + " · അഞ്ചാം ക്ലാസ്";
-    $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + data.student.name + " 👋";
+    $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + data.student.name + " ";
     $("dayLine").textContent = "ദിവസം " + data.day + " / 10 · ഇന്ന് 4 കാര്യങ്ങൾ ചെയ്യണം";
     var t = data.today;
     var doneCount = [t.quiz, t.yaseen, t.haddad, t.quran].filter(Boolean).length;
-    $("stars").textContent = "⭐".repeat(doneCount) + "☆".repeat(4 - doneCount);
+    $("stars").textContent = "★".repeat(doneCount) + "☆".repeat(4 - doneCount);
     $("progressBar").style.width = (doneCount * 25) + "%";
-    $("progressText").textContent = doneCount === 4 ? "🎉 എല്ലാം കഴിഞ്ഞു! മാഷാ അല്ലാഹ്!" : doneCount + " / 4 കഴിഞ്ഞു. ബാക്കിയും ചെയ്യൂ, നിനക്ക് കഴിയും! 💪";
+    $("progressText").textContent = doneCount === 4 ? "ഇന്നത്തെ എല്ലാ ജോലികളും പൂർത്തിയായി. മാഷാ അല്ലാഹ്." : doneCount + " / 4 കഴിഞ്ഞു. ബാക്കിയുള്ളവയും പൂർത്തിയാക്കുക.";
     $("taskList").innerHTML =
-      taskRow("❓", "ഇന്നത്തെ ചോദ്യങ്ങൾ", data.quizTitle + " · " + data.questions.length + " ചോദ്യങ്ങൾ", t.quiz, "quizView") +
-      taskRow("🌙", "യാസീൻ ഓതാം", data.yaseenText, t.yaseen, "yaseenView") +
-      taskRow("📿", "ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതൂ", t.haddad, "haddadView") +
-      taskRow("📖", "ഖുർആൻ ഓതാം", data.quranPortion, t.quran, "quranView");
+      taskRow("ചോ", "ഇന്നത്തെ ചോദ്യങ്ങൾ", data.quizTitle + " · " + data.questions.length + " ചോദ്യങ്ങൾ", t.quiz, "quizView") +
+      taskRow("യാ", "സൂറത്തു യാസീൻ", data.yaseenText, t.yaseen, "yaseenView") +
+      taskRow("ഹ", "ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതുക", t.haddad, "haddadView") +
+      taskRow("ഖു", "ഖുർആൻ പാരായണം", data.quranPortion, t.quran, "quranView");
     Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) {
       b.addEventListener("click", function () { show(b.getAttribute("data-go")); });
     });
     var voiceNotes = (data.voices || []).map(function (v) {
-      return "<p>🎙️ " + esc(v.date) + " · AI മാർക്ക്: <b>" + esc(v.mark) + " / 10</b><br>" + esc(v.feedback) + "</p>";
+      return "<p>" + esc(v.date) + " · AI മാർക്ക്: <b>" + esc(v.mark) + " / 10</b><br>" + esc(v.feedback) + "</p>";
     }).join("");
     $("notes").innerHTML = voiceNotes + (data.feedback.length
-      ? data.feedback.map(function (f) { return "<p>📝 " + esc(f.text) + ' <span class="small">(' + esc(f.date) + ")</span></p>"; }).join("")
+      ? data.feedback.map(function (f) { return "<p>" + esc(f.text) + ' <span class="small">(' + esc(f.date) + ")</span></p>"; }).join("")
       : (voiceNotes ? "" : '<p class="small">ഇപ്പോൾ കുറിപ്പ് ഇല്ല.</p>'));
     renderQuiz(); renderYaseen(); renderHaddad(); renderMarks();
     $("quranPortion").textContent = data.quranPortion;
@@ -158,14 +158,14 @@ function loadHome() {
 
 function renderQuiz() {
   $("quizTitle").textContent = "ഇന്നത്തെ ചോദ്യങ്ങൾ — " + home.quizTitle;
-  $("quizSub").textContent = home.questions.length + " ചോദ്യങ്ങൾ. ശരിയായ ഉത്തരം തൊടൂ.";
+  $("quizSub").textContent = home.questions.length + " ചോദ്യങ്ങൾ. ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക.";
   $("quizResult").innerHTML = ""; $("quizErr").textContent = "";
   $("quizList").innerHTML = home.questions.length ? home.questions.map(function (q, i) {
     return '<div class="q"><p>' + (i + 1) + ". " + esc(q.question) + ' <span class="small">(' + esc(q.subject) + ")</span></p>" +
       q.options.map(function (o, j) {
         return '<label class="opt"><input type="radio" name="q' + q.id + '" value="' + j + '">' + esc(o) + "</label>";
       }).join("") + "</div>";
-  }).join("") : "<p>ഇന്ന് ചോദ്യം ഇല്ല. നന്നായി പഠിച്ചു! 🎉</p>";
+  }).join("") : "<p>ഇന്ന് ചോദ്യം ഇല്ല. </p>";
   $("quizSubmit").style.display = home.questions.length ? "" : "none";
 }
 $("quizSubmit").addEventListener("click", function () {
@@ -174,13 +174,13 @@ $("quizSubmit").addEventListener("click", function () {
     var picked = document.querySelector('input[name="q' + q.id + '"]:checked');
     if (!picked) missing++; else answers.push({ id: q.id, choice: Number(picked.value) });
   });
-  if (missing) { $("quizErr").textContent = missing + " ചോദ്യത്തിന് ഉത്തരം ഇല്ല. എല്ലാം ചെയ്യൂ."; return; }
+  if (missing) { $("quizErr").textContent = missing + " ചോദ്യത്തിന് ഉത്തരം ഇല്ല. എല്ലാം ചെയ്യുക."; return; }
   $("quizErr").textContent = "";
   api("submitQuiz", { id: session.id, token: session.token, answers: answers }).then(function (data) {
     if (!data.ok) { $("quizErr").textContent = data.error; return; }
     $("quizResult").innerHTML = '<p class="ok">മാർക്ക്: ' + data.mark + " / " + data.total + "</p>" +
       data.results.map(function (r, i) {
-        return "<p>" + (i + 1) + ". " + (r.correct ? "✅ ശരിയാണ്" : "❌ തെറ്റാണ്. ശരിയുത്തരം: " + esc(r.correctText)) +
+        return "<p>" + (i + 1) + ". " + (r.correct ? "ശരിയാണ്" : "തെറ്റാണ്. ശരിയുത്തരം: " + esc(r.correctText)) +
           '<br><span class="small">' + esc(r.explanation) + "</span></p>";
       }).join("");
     loadHomeKeep("quizView");
@@ -228,7 +228,7 @@ $("yaseenSubmit").addEventListener("click", function () {
 
 function renderHaddad() {
   $("haddadSched").innerHTML = home.haddadPlan.map(function (p) {
-    return '<div class="' + (p.day === home.day ? "today" : "") + '">ദിവസം ' + p.day + ": മുഴുവൻ ഹദ്ദാദ് ഓതൂ</div>";
+    return '<div class="' + (p.day === home.day ? "today" : "") + '">ദിവസം ' + p.day + ": മുഴുവൻ ഹദ്ദാദ് ഓതുക</div>";
   }).join("");
 }
 $("haddadSubmit").addEventListener("click", function () {
@@ -282,8 +282,8 @@ function encodeWav(buffers, sampleRate) {
       processor.disconnect(); stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close();
       blob = encodeWav(buffers, ctx.sampleRate || 44100);
       audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
-      send.classList.remove("hide"); btn.textContent = "● വീണ്ടും റെക്കോർഡ് ചെയ്യൂ";
-      msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയക്കൂ.";
+      send.classList.remove("hide"); btn.textContent = "വീണ്ടും റെക്കോർഡ് ചെയ്യുക";
+      msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയയ്ക്കുക.";
       return;
     }
     if (!navigator.mediaDevices) { msg.textContent = "ഈ ഫോണിൽ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല."; return; }
@@ -294,8 +294,8 @@ function encodeWav(buffers, sampleRate) {
       processor = ctx.createScriptProcessor(4096, 1, 1);
       processor.onaudioprocess = function (e) { buffers.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
       source.connect(processor); processor.connect(ctx.destination);
-      recording = true; btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തൊടൂ";
-      msg.textContent = "🔴 റെക്കോർഡ് ചെയ്യുന്നു... ഓതൂ.";
+      recording = true; btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തിരഞ്ഞെടുക്കുക";
+      msg.textContent = "റെക്കോർഡിംഗ് നടക്കുന്നു. ഓതുക.";
     }).catch(function () { msg.textContent = "മൈക്ക് അനുവദിക്കൂ (Allow)."; });
   });
   send.addEventListener("click", function () {
@@ -333,7 +333,7 @@ function encodeWav(buffers, sampleRate) {
 /* One page, both logins */
 var teacherToken = localStorage.getItem("madrassaTeacherToken") || sessionStorage.getItem("madrassaTeacherToken") || "";
 if (teacherToken) localStorage.setItem("madrassaTeacherToken", teacherToken);
-function tickT(b){return b?"✅":"—";}
+function tickT(b){return b?"✓":"—";}
 $("roleStudent").addEventListener("click",function(){$("roleView").classList.add("hide");$("authView").classList.remove("hide");});
 $("roleTeacher").addEventListener("click",function(){if(teacherToken){loadTeacher();}else{$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");}});
 $("studentBack").addEventListener("click",function(){$("authView").classList.add("hide");$("roleView").classList.remove("hide");});
@@ -344,11 +344,11 @@ $("teacherLoginForm").addEventListener("submit",function(e){e.preventDefault();$
   teacherToken=d.token;localStorage.setItem("madrassaTeacherToken",teacherToken);$("teacherPassword").value="";loadTeacher();
  }).catch(function(err){$("teacherAuthErr").textContent=err.message;});});
 function loadTeacher(){api("teacherData",{token:teacherToken}).then(function(d){
- if(!d.ok){teacherToken="";localStorage.removeItem("madrassaTeacherToken");sessionStorage.removeItem("madrassaTeacherToken");$("teacherDashView").classList.add("hide");$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");$("teacherAuthErr").textContent=d.error||"വീണ്ടും ലോഗിൻ ചെയ്യൂ.";return;}
+ if(!d.ok){teacherToken="";localStorage.removeItem("madrassaTeacherToken");sessionStorage.removeItem("madrassaTeacherToken");$("teacherDashView").classList.add("hide");$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");$("teacherAuthErr").textContent=d.error||"വീണ്ടും ലോഗിൻ ചെയ്യുക.";return;}
  $("roleView").classList.add("hide");$("teacherAuthView").classList.add("hide");$("teacherDashView").classList.remove("hide");
  $("teacherDashSub").textContent=d.dateText+" · ദിവസം "+d.day+" / 10 · "+d.students.length+" കുട്ടികൾ";
  $("teacherStudentList").innerHTML=d.students.length?"<table><tr><th>കുട്ടി</th><th>ചോദ്യം</th><th>യാസീൻ</th><th>ഹദ്ദാദ്</th><th>ഖുർആൻ</th><th>മാർക്ക്</th><th></th></tr>"+d.students.map(function(s){return "<tr><td><b>"+esc(s.name)+"</b><br><span class='small'>റോൾ "+esc(s.roll)+(s.mobile?"<br>"+esc(s.mobile):"")+(s.repeats.length?"<br>വീണ്ടും: ആയത്ത് "+s.repeats.join(", "):"")+"</span></td><td>"+tickT(s.today.quiz)+"</td><td>"+tickT(s.today.yaseen)+"</td><td>"+tickT(s.today.haddad)+"</td><td>"+tickT(s.today.quran)+"</td><td>"+esc(s.recentMarks)+"</td><td><button type='button' class='removeBtn' data-remove-student='"+esc(s.id)+"' data-student-name='"+esc(s.name)+"'>നീക്കൂ</button></td></tr>";}).join("")+"</table>":'<p class="small">ഇപ്പോൾ കുട്ടികൾ ഇല്ല.</p>';
- $("teacherVoiceList").innerHTML=(d.voices&&d.voices.length)?d.voices.map(function(v){return "<p><b>"+esc(v.name)+"</b> · "+esc(v.date)+" · "+esc(v.portion)+"<br>AI മാർക്ക്: <b>"+esc(v.mark)+" / 10</b> · "+esc(v.feedback)+'<br><a href="'+esc(v.fileUrl)+'" target="_blank">▶ വോയ്സ് കേൾക്കൂ</a></p>';}).join(""):'<p class="small">ഇപ്പോൾ വോയ്സ് ഇല്ല.</p>';
+ $("teacherVoiceList").innerHTML=(d.voices&&d.voices.length)?d.voices.map(function(v){return "<p><b>"+esc(v.name)+"</b> · "+esc(v.date)+" · "+esc(v.portion)+"<br>AI മാർക്ക്: <b>"+esc(v.mark)+" / 10</b> · "+esc(v.feedback)+'<br><a href="'+esc(v.fileUrl)+'" target="_blank">ശബ്ദരേഖ കേൾക്കുക</a></p>';}).join(""):'<p class="small">ഇപ്പോൾ വോയ്സ് ഇല്ല.</p>';
  $("teacherFbStudent").innerHTML=d.students.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+" (റോൾ "+esc(s.roll)+")</option>";}).join("");
 }).catch(function(err){$("teacherAuthErr").textContent=err.message;});}
 $("teacherFbSend").addEventListener("click",function(){api("teacherFeedback",{token:teacherToken,studentId:$("teacherFbStudent").value,text:$("teacherFbText").value.trim()}).then(function(d){$("teacherFbMsg").textContent=d.ok?"കുറിപ്പ് അയച്ചു ✓":(d.error||"തെറ്റാണ്.");if(d.ok)$("teacherFbText").value="";});});
@@ -369,3 +369,12 @@ $("teacherStudentList").addEventListener("click",function(e){
  }).catch(function(err){b.disabled=false;$("teacherStudentMsg").textContent=err.message;});});
 $("teacherRefresh").addEventListener("click",loadTeacher);
 $("teacherLogout").addEventListener("click",function(){teacherToken="";localStorage.removeItem("madrassaTeacherToken");sessionStorage.removeItem("madrassaTeacherToken");$("teacherDashView").classList.add("hide");$("roleView").classList.add("hide");$("teacherAuthView").classList.remove("hide");});
+
+$("teacherClearAll").addEventListener("click",function(){
+ if(!window.confirm("എല്ലാ ഡെമോ ഡാറ്റയും മായ്ക്കണോ?"))return;
+ if(!window.confirm("ഉറപ്പാണോ? ഈ പ്രവർത്തനം തിരികെ എടുക്കാനാവില്ല."))return;
+ var b=$("teacherClearAll");b.disabled=true;$("teacherClearMsg").textContent="മായ്ക്കുന്നു...";
+ api("teacherClearAllData",{token:teacherToken,confirm:"CLEAR"}).then(function(d){
+  b.disabled=false;$("teacherClearMsg").textContent=d.ok?(d.message||"മായ്ച്ചു."):(d.error||"മായ്ക്കാൻ കഴിഞ്ഞില്ല.");if(d.ok)loadTeacher();
+ }).catch(function(e){b.disabled=false;$("teacherClearMsg").textContent=e.message;});
+});
