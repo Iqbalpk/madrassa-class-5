@@ -2,10 +2,10 @@
 
 One page, both logins (Muhammed's choice, 2027-01-01):
 
-- **Students:** `index.html` → “ഞാൻ കുട്ടിയാണ്” — register with a self-made 4-digit PIN;
+- **Students:** `index.html` → “വിദ്യാർത്ഥി ലോഗിൻ” — register with a self-made 4-digit PIN;
   next time PIN only (student saved on the phone, PIN/token never saved).
   Older students without a PIN use “PIN ഇല്ലേ? ആദ്യം PIN ഉണ്ടാക്കൂ” once (roll + mobile).
-- **Teachers (all ustads, same login):** `index.html` → “ഞാൻ ഉസ്താദാണ്”, or `teachers.html`.
+- **Teachers (all ustads, same login):** `index.html` → “ഉസ്താദ് ലോഗിൻ”, or `teachers.html`.
   Username `MHM CLASS 5` + the shared password Muhammed created (never stored in code).
   Login is saved (token only, 30 days); logout is the only way back to the login screen.
   Dashboard can add students (name, roll, mobile, PIN) and remove a student
