@@ -36,7 +36,7 @@ function api(action, params) {
 }
 function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function show(view) {
-  ["todayView", "quizView", "yaseenView", "haddadView", "quranView", "marksView"].forEach(function (v) {
+  ["todayView", "quizView", "yaseenView", "haddadView", "marksView"].forEach(function (v) {
     $(v).classList.toggle("hide", v !== view);
   });
   Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function (b) {
@@ -237,12 +237,6 @@ $("haddadSubmit").addEventListener("click", function () {
     loadHomeKeep("haddadView");
   }).catch(function (err) { $("haddadMsg").textContent = err.message; });
 });
-$("quranSubmit").addEventListener("click", function () {
-  api("submitDaily", { id: session.id, token: session.token, type: "quran", wrongText: $("quranWrong").value.trim() }).then(function (data) {
-    $("quranMsg").textContent = data.message || data.error || "";
-    loadHomeKeep("quranView");
-  }).catch(function (err) { $("quranMsg").textContent = err.message; });
-});
 
 function renderMarks() {
   var names = { quiz: "ചോദ്യങ്ങൾ", yaseen: "യാസീൻ", haddad: "ഹദ്ദാദ്", quran: "ഖുർആൻ" };
@@ -273,7 +267,7 @@ function encodeWav(buffers, sampleRate) {
   out.forEach(function (v, j) { view.setInt16(44 + j * 2, v, true); });
   return new Blob([buffer], { type: "audio/wav" });
 }
-["yaseen", "haddad", "quran"].forEach(function (type) {
+["yaseen", "haddad"].forEach(function (type) {
   var btn = $("recBtn-" + type), send = $("recSend-" + type), msg = $("recMsg-" + type), audioEl = $("recAudio-" + type);
   var ctx = null, stream = null, buffers = [], blob = null, state = "idle", processor = null, sampleRate = 44100, timer = null, seconds = 0;
   send.classList.add("hide");
