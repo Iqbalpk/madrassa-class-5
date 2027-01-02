@@ -61,3 +61,8 @@ a{color:var(--green2);font-weight:700}
 }
 @media(max-width:380px){.task{flex-wrap:wrap}.task .grow{flex-basis:calc(100% - 64px)}.task button{margin-left:60px}.brand{max-width:190px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.recMain{width:100%;font-size:20px;padding:18px;border-radius:16px}
+.recStart{background:#0b7a43;color:#fff}
+.recStop{background:#c62828;color:#fff}
+.recSendBtn{background:#1565c0;color:#fff}

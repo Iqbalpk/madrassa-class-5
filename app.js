@@ -275,35 +275,57 @@ function encodeWav(buffers, sampleRate) {
 }
 ["yaseen", "haddad", "quran"].forEach(function (type) {
   var btn = $("recBtn-" + type), send = $("recSend-" + type), msg = $("recMsg-" + type), audioEl = $("recAudio-" + type);
-  var ctx = null, stream = null, buffers = [], blob = null, recording = false, processor = null;
-  btn.addEventListener("click", function () {
-    if (recording) {
-      recording = false;
-      processor.disconnect(); stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close();
-      blob = encodeWav(buffers, ctx.sampleRate || 44100);
-      audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
-      send.classList.remove("hide"); btn.textContent = "വീണ്ടും റെക്കോർഡ് ചെയ്യുക";
-      msg.textContent = "കേട്ട് നോക്കൂ. ശരിയാണെങ്കിൽ അയയ്ക്കുക.";
-      return;
-    }
+  var ctx = null, stream = null, buffers = [], blob = null, state = "idle", processor = null, sampleRate = 44100, timer = null, seconds = 0;
+  send.classList.add("hide");
+  function setBtn(text, cls) { btn.textContent = text; btn.className = "btn recMain " + cls; btn.disabled = false; }
+  setBtn("🎙 ഓതി റെക്കോർഡ് ചെയ്യുക", "recStart");
+  function startRec() {
     if (!navigator.mediaDevices) { msg.textContent = "ഈ ഫോണിൽ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല."; return; }
+    btn.disabled = true; msg.textContent = "മൈക്ക് തുറക്കുന്നു...";
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-      stream = s; buffers = []; blob = null;
+      stream = s; buffers = []; blob = null; seconds = 0;
       ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.resume) ctx.resume();
+      sampleRate = ctx.sampleRate || 44100;
       var source = ctx.createMediaStreamSource(stream);
       processor = ctx.createScriptProcessor(4096, 1, 1);
       processor.onaudioprocess = function (e) { buffers.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
       source.connect(processor); processor.connect(ctx.destination);
-      recording = true; btn.textContent = "⏹ ഓതി കഴിഞ്ഞാൽ ഇവിടെ തിരഞ്ഞെടുക്കുക";
-      msg.textContent = "റെക്കോർഡിംഗ് നടക്കുന്നു. ഓതുക.";
-    }).catch(function () { msg.textContent = "മൈക്ക് അനുവദിക്കൂ (Allow)."; });
-  });
-  send.addEventListener("click", function () {
+      state = "recording";
+      setBtn("⏹ നിർത്തുക", "recStop");
+      msg.innerHTML = "<b>🔴 റെക്കോർഡ് ചെയ്യുന്നു... ഓതുക.</b> <span id='recTime-" + type + "'>0:00</span>";
+      timer = setInterval(function () {
+        seconds++;
+        var el = $("recTime-" + type);
+        if (el) el.textContent = Math.floor(seconds / 60) + ":" + ("0" + (seconds % 60)).slice(-2);
+        if (seconds >= 180) stopRec();
+      }, 1000);
+    }).catch(function () {
+      state = "idle"; setBtn("🎙 ഓതി റെക്കോർഡ് ചെയ്യുക", "recStart");
+      msg.textContent = "മൈക്ക് അനുവദിക്കുക (Allow). എന്നിട്ട് വീണ്ടും ശ്രമിക്കുക.";
+    });
+  }
+  function stopRec() {
+    clearInterval(timer);
+    processor.disconnect(); stream.getTracks().forEach(function (t) { t.stop(); });
+    blob = encodeWav(buffers, sampleRate); ctx.close();
+    audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove("hide");
+    state = "recorded";
+    setBtn("📤 അയയ്ക്കുക", "recSendBtn");
+    msg.innerHTML = "കേട്ട് നോക്കുക. ശരിയാണെങ്കിൽ <b>അയയ്ക്കുക</b> തിരഞ്ഞെടുക്കുക. " +
+      "<a href='#' id='recAgain-" + type + "'>വീണ്ടും റെക്കോർഡ് ചെയ്യുക</a>";
+    $("recAgain-" + type).addEventListener("click", function (e) {
+      e.preventDefault(); audioEl.classList.add("hide"); startRec();
+    });
+  }
+  function sendRec() {
     if (!blob) return;
-    send.disabled = true; msg.textContent = "അയക്കുന്നു... AI കേൾക്കുന്നു... കുറച്ച് കാത്തിരിക്കൂ ⏳";
+    state = "sending"; btn.disabled = true; btn.textContent = "അയയ്ക്കുന്നു... കാത്തിരിക്കുക";
+    msg.innerHTML = "<b>AI കേൾക്കുന്നു...</b> സാധാരണ 10–20 സെക്കൻഡ് എടുക്കും.";
     var reader = new FileReader();
     reader.onload = function () {
-      var before = home && home.voices ? home.voices.length : 0;
+      var beforeIds = {};
+      (home && home.voices || []).forEach(function (v) { beforeIds[v.id] = true; });
       var form = document.createElement("form");
       form.method = "POST"; form.action = CONFIG.API_URL; form.target = "voiceFrame"; form.style.display = "none";
       var input = document.createElement("input"); input.name = "payload";
@@ -311,22 +333,30 @@ function encodeWav(buffers, sampleRate) {
         type: type, mime: "audio/wav", audio: String(reader.result).split(",")[1] });
       form.appendChild(input); document.body.appendChild(form); form.submit(); form.remove();
       var tries = 0;
-      var timer = setInterval(function () {
+      var poll = setInterval(function () {
         tries++;
-        api("home", { id: session.id, token: session.token }).then(function (data) {
-          if (data.ok && data.voices && data.voices.length > before) {
-            clearInterval(timer); send.disabled = false; home = data;
-            var v = data.voices[0];
-            msg.innerHTML = "<b>വോയ്സ് അയച്ചു ✓ AI മാർക്ക്: " + esc(v.mark) + " / 10</b><br>" + esc(v.feedback || "");
-            renderMarks();
-          } else if (tries > 24) {
-            clearInterval(timer); send.disabled = false;
-            msg.textContent = "വോയ്സ് അയച്ചു. മാർക്ക് കുറച്ച് കഴിഞ്ഞ് മാർക്ക് പേജിൽ നോക്കൂ.";
+        api("voiceStatus", { id: session.id, token: session.token }).then(function (data) {
+          var v = data.ok && data.voices && data.voices.filter(function (x) { return !beforeIds[x.id]; })[0];
+          if (v) {
+            clearInterval(poll); state = "idle"; blob = null;
+            if (home) home.voices = data.voices;
+            setBtn("🎙 വീണ്ടും ഓതി റെക്കോർഡ് ചെയ്യുക", "recStart");
+            msg.innerHTML = "<b>AI മാർക്ക്: " + esc(v.mark) + " / 10</b><br>" + esc(v.feedback || "");
+            loadHomeKeep();
+          } else if (tries >= 30) {
+            clearInterval(poll); state = "recorded";
+            setBtn("📤 വീണ്ടും അയയ്ക്കുക", "recSendBtn");
+            msg.innerHTML = "<b>ഫീഡ്‌ബാക്ക് കിട്ടിയില്ല.</b> ശബ്ദം വ്യക്തമല്ലായിരിക്കാം, അല്ലെങ്കിൽ നെറ്റ് വേഗത കുറവാണ്. വീണ്ടും അയയ്ക്കുക, അല്ലെങ്കിൽ ഉസ്താദിനോട് പറയുക.";
           }
         }).catch(function () {});
-      }, 2500);
+      }, 2000);
     };
     reader.readAsDataURL(blob);
+  }
+  btn.addEventListener("click", function () {
+    if (state === "idle") startRec();
+    else if (state === "recording") stopRec();
+    else if (state === "recorded") sendRec();
   });
 });
 
