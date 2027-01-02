@@ -324,7 +324,7 @@ function encodeWav(buffers, sampleRate) {
             msg.textContent = "വോയ്സ് അയച്ചു. മാർക്ക് കുറച്ച് കഴിഞ്ഞ് മാർക്ക് പേജിൽ നോക്കൂ.";
           }
         }).catch(function () {});
-      }, 5000);
+      }, 2500);
     };
     reader.readAsDataURL(blob);
   });
