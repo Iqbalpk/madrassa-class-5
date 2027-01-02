@@ -34,6 +34,12 @@ function api(action, params) {
     document.body.appendChild(s);
   });
 }
+function busy(form, on) {
+  var b = form.querySelector("button[type=submit], button:not([type])");
+  if (!b) return;
+  if (on) { b.dataset.label = b.textContent; b.textContent = "കാത്തിരിക്കുക..."; b.disabled = true; }
+  else { b.textContent = b.dataset.label || b.textContent; b.disabled = false; }
+}
 function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function show(view) {
   ["todayView", "quizView", "yaseenView", "haddadView", "marksView"].forEach(function (v) {
@@ -76,7 +82,7 @@ refreshSavedStudent();
 function authDone(data) {
   if (!data || !data.ok) { $("authErr").textContent = (data && data.error) || "തെറ്റാണ്. വീണ്ടും ശ്രമിക്കൂ."; return; }
   session = { id: data.student.id, token: data.token, name: data.student.name };
-  // Save the student (not the PIN, not the token): next time PIN only.
+  localStorage.setItem("madrassaSession", JSON.stringify(session));
   savedStudent = { id: data.student.id, name: data.student.name };
   localStorage.setItem("madrassaSavedStudent", JSON.stringify(savedStudent));
   localStorage.removeItem("madrassaStudent");
@@ -89,29 +95,29 @@ function pinPairOk(pin, pin2) {
   return true;
 }
 $("regForm").addEventListener("submit", function (e) {
-  e.preventDefault(); $("authErr").textContent = "";
+  e.preventDefault(); if (e.target.dataset.busy) return; e.target.dataset.busy = "1"; busy(e.target, true); $("authErr").textContent = "";
   var pin = $("regPin").value.trim();
   if (!pinPairOk(pin, $("regPin2").value.trim())) return;
   api("register", { name: $("regName").value.trim(), roll: $("regRoll").value.trim(),
     mobile: $("regMobile").value.trim(), pin: pin })
-    .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
+    .then(function (d) { delete e.target.dataset.busy; busy(e.target, false); authDone(d); }).catch(function (err) { delete e.target.dataset.busy; busy(e.target, false); $("authErr").textContent = err.message; });
 });
 $("loginForm").addEventListener("submit", function (e) {
-  e.preventDefault(); $("authErr").textContent = "";
+  e.preventDefault(); if (e.target.dataset.busy) return; e.target.dataset.busy = "1"; busy(e.target, true); $("authErr").textContent = "";
   var pin = $("loginPin").value.trim();
   if (!/^[0-9]{4}$/.test(pin)) { $("authErr").textContent = "PIN 4 അക്കം വേണം."; return; }
   api("loginPin", { pin: pin, id: savedStudent ? savedStudent.id : "" })
-    .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
+    .then(function (d) { delete e.target.dataset.busy; busy(e.target, false); authDone(d); }).catch(function (err) { delete e.target.dataset.busy; busy(e.target, false); $("authErr").textContent = err.message; });
 });
 $("setPinForm").addEventListener("submit", function (e) {
-  e.preventDefault(); $("authErr").textContent = "";
+  e.preventDefault(); if (e.target.dataset.busy) return; e.target.dataset.busy = "1"; busy(e.target, true); $("authErr").textContent = "";
   var pin = $("setPinPin").value.trim();
   if (!pinPairOk(pin, $("setPinPin2").value.trim())) return;
   api("setPin", { roll: $("setPinRoll").value.trim(), mobile: $("setPinMobile").value.trim(), pin: pin })
-    .then(authDone).catch(function (err) { $("authErr").textContent = err.message; });
+    .then(function (d) { delete e.target.dataset.busy; busy(e.target, false); authDone(d); }).catch(function (err) { delete e.target.dataset.busy; busy(e.target, false); $("authErr").textContent = err.message; });
 });
 $("logoutBtn").addEventListener("click", function () {
-  session = null; home = null;
+  session = null; home = null; localStorage.removeItem("madrassaSession");
   $("mainNav").classList.add("hide"); show("todayView"); $("todayView").classList.add("hide");
   $("roleView").classList.add("hide"); $("authView").classList.remove("hide");
   showAuthTab(true); refreshSavedStudent(); $("loginPin").value = "";
@@ -130,16 +136,16 @@ function loadHome() {
     $("authView").classList.add("hide"); $("roleView").classList.add("hide"); $("mainNav").classList.remove("hide");
     $("dateLine").textContent = data.dateText + " · അഞ്ചാം ക്ലാസ്";
     $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + data.student.name + " ";
-    $("dayLine").textContent = "ദിവസം " + data.day + " / 10 · ഇന്ന് 4 കാര്യങ്ങൾ ചെയ്യണം";
+    $("dayLine").textContent = "ദിവസം " + data.day + " / 10 · ഇന്ന് 3 കാര്യങ്ങൾ ചെയ്യണം";
     var t = data.today;
-    var doneCount = [t.quiz, t.yaseen, t.haddad, t.quran].filter(Boolean).length;
-    $("stars").textContent = "★".repeat(doneCount) + "☆".repeat(4 - doneCount);
-    $("progressBar").style.width = (doneCount * 25) + "%";
-    $("progressText").textContent = doneCount === 4 ? "ഇന്നത്തെ എല്ലാ ജോലികളും പൂർത്തിയായി. മാഷാ അല്ലാഹ്." : doneCount + " / 4 കഴിഞ്ഞു. ബാക്കിയുള്ളവയും പൂർത്തിയാക്കുക.";
+    var doneCount = [t.quiz, t.yaseen, t.haddad].filter(Boolean).length;
+    $("stars").textContent = "★".repeat(doneCount) + "☆".repeat(3 - doneCount);
+    $("progressBar").style.width = Math.round(doneCount * 100 / 3) + "%";
+    $("progressText").textContent = doneCount === 3 ? "ഇന്നത്തെ എല്ലാ ജോലികളും പൂർത്തിയായി. മാഷാ അല്ലാഹ്." : doneCount + " / 3 കഴിഞ്ഞു. ബാക്കിയുള്ളവയും പൂർത്തിയാക്കുക.";
     $("taskList").innerHTML =
       taskRow("ചോ", "ഇന്നത്തെ ചോദ്യങ്ങൾ", data.quizTitle + " · " + data.questions.length + " ചോദ്യങ്ങൾ", t.quiz, "quizView") +
       taskRow("യാ", "സൂറത്തു യാസീൻ", data.yaseenText, t.yaseen, "yaseenView") +
-      taskRow("ഹ", "ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതുക", t.haddad, "haddadView") +
+      taskRow("ഹ", "ഹദ്ദാദ്", "മുഴുവൻ ഹദ്ദാദ് ഓതുക", t.haddad, "haddadView");
       taskRow("ഖു", "ഖുർആൻ പാരായണം", data.quranPortion, t.quran, "quranView");
     Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) {
       b.addEventListener("click", function () { show(b.getAttribute("data-go")); });
@@ -151,7 +157,7 @@ function loadHome() {
       ? data.feedback.map(function (f) { return "<p>" + esc(f.text) + ' <span class="small">(' + esc(f.date) + ")</span></p>"; }).join("")
       : (voiceNotes ? "" : '<p class="small">ഇപ്പോൾ കുറിപ്പ് ഇല്ല.</p>'));
     renderQuiz(); renderYaseen(); renderHaddad(); renderMarks();
-    $("quranPortion").textContent = data.quranPortion;
+    
     show("todayView");
   }).catch(function (err) { $("authErr").textContent = err.message; });
 }
@@ -402,3 +408,16 @@ $("teacherClearAll").addEventListener("click",function(){
   b.disabled=false;$("teacherClearMsg").textContent=d.ok?(d.message||"മായ്ച്ചു."):(d.error||"മായ്ക്കാൻ കഴിഞ്ഞില്ല.");if(d.ok)loadTeacher();
  }).catch(function(e){b.disabled=false;$("teacherClearMsg").textContent=e.message;});
 });
+
+// Saved login: open straight to home, no PIN typing every time.
+try {
+  var savedSession = JSON.parse(localStorage.getItem("madrassaSession") || "null");
+  if (savedSession && savedSession.id && savedSession.token) {
+    session = savedSession;
+    $("roleView").classList.add("hide"); $("authView").classList.add("hide");
+    $("todayView").classList.remove("hide");
+    $("hello").textContent = "അസ്സലാമു അലൈക്കും, " + (savedSession.name || "");
+    $("dayLine").textContent = "തുറക്കുന്നു... കാത്തിരിക്കുക.";
+    loadHome();
+  }
+} catch (e) {}
